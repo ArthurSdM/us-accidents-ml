@@ -1,0 +1,45 @@
+# Source/derived data and generated, potentially large artifacts
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.pt
+*.pth
+*.onnx
+data/raw/
+data/interim/
+data/processed/
+data/splits/split_index.csv.gz
+US_Accidents_March23.csv
+prepared/
+mlruns/
+mlflow.db
+mlflow.db-*
+artifacts/
+outputs/
+model_comparison_results/
+reports/figures/
+experiments.jsonl
+
+# Python cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local config/editor state
+.env
+.DS_Store
+.idea/
+.vscode/
