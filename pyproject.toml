@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Optional historical/local tracking support; not used by the current shared Colab workflow.
 tracking = ["mlflow==3.18.0"]
 
 [tool.setuptools.packages.find]

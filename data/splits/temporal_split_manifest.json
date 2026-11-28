@@ -2,13 +2,13 @@
   "manifest_version": 1,
   "source_file": "US_Accidents_March23.csv",
   "source_rows": 7728394,
-  "index_file": "data/splits/split_index.csv.gz",
-  "index_contains": [
-    "ID",
-    "Start_Time",
-    "Severity",
-    "year"
+  "workflow_status": "audit snapshot; model partitions are applied in Google Colab from the shared contract and modeling Parquet",
+  "partition_sources": [
+    "prepared/modeling_contract.json",
+    "notebooks/colab_model_template.ipynb",
+    "notebooks/colab_final_test_template.ipynb"
   ],
+  "legacy_material": "The former row index CSV containing IDs is legacy and is not part of the current workflow; do not regenerate it.",
   "target": "Severity",
   "time_column": "Start_Time",
   "interval_convention": "[start_inclusive, end_exclusive); all dates interpreted as recorded in Start_Time",

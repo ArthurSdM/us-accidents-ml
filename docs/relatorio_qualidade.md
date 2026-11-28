@@ -1,40 +1,22 @@
-# Relatório de qualidade e visualização
+# Qualidade dos dados e apresentação dos resultados
 
 ## Escopo
 
-Este projeto oferece uma inspeção exploratória e uma comparação didática de modelos para o dataset US Accidents (March 2023). O arquivo disponível no diretório de trabalho chama-se `US_Accidents_March23.csv`, tem aproximadamente 3,06 GB e apresenta 46 colunas. O painel e os gráficos usam uma amostra aleatória por reservatório, configurável e reprodutível. Os valores mostrados são estimativas da amostra, não uma auditoria exaustiva do arquivo.
+O projeto lê o CSV original localmente com DuckDB, valida e converte os campos, e gera um Parquet de modelagem não amostrado contendo apenas o alvo e os atributos do contrato. O CSV fica fora do Git. Somente `modeling.parquet` e `modeling_contract.json` são compartilhados com a equipe pelo Drive.
 
-## Verificações implementadas
+Os colegas treinam modelos individualmente em Google Colab usando o notebook comum. O projeto local recebe os JSONs agregados, compara os modelos e apresenta gráficos e tabelas no painel Streamlit. O painel não treina modelos.
 
-- Presença das dez colunas necessárias para a análise; o processo falha com indicação das colunas faltantes.
-- Conversão numérica tolerante a valores inválidos para severidade, coordenadas, distância, temperatura e umidade.
-- Contagem de ausências na amostra para os campos selecionados.
-- Distribuição observada de `Severity` na amostra.
-- Imputação de variáveis numéricas e categóricas ajustada apenas no conjunto de treino, dentro de um pipeline.
-- Comparação com divisão estratificada treino/validação (75/25), semente 42 e métricas de acurácia e F1 macro.
+## Validação e comparação
 
-## Leitura dos gráficos
+As validações usam períodos progressivos: treino até 2018 e validação em 2019; treino até 2019 e validação em 2020; treino até 2020 e validação em 2021. Cada partição usa todas as linhas elegíveis daquele intervalo, sem amostragem. A seleção usa F1 macro médio e também observa desempenho por classe, acurácia balanceada, matrizes de confusão, tempo e memória.
 
-O modo interativo é `streamlit run app.py`. Para relatório ou ambiente sem servidor, rode `python scripts/gerar_relatorio.py --saida outputs --amostra 50000`; depois insira os gráficos abaixo em um editor Markdown que suporte imagens locais ou anexe os PNGs ao relatório:
+O período de 2022-01-01 a 2023-03-31 é um teste final reservado. Ele não deve influenciar ajuste ou escolha de modelo. Depois de congelada a escolha, uma execução separada pode treinar até 2021 e avaliar esse período uma única vez.
 
-![Distribuição da severidade](../outputs/distribuicao_severidade.png)
+## Limitações
 
-![Ausências por campo](../outputs/ausencias.png)
+- O desempenho depende da qualidade dos rótulos e do contrato; métricas não demonstram causalidade nem garantem o mesmo resultado em outros lugares ou períodos.
+- Os recursos gratuitos do Colab variam. Se um modelo não couber ou exceder o limite de tempo, registre a falha e combine ajustes de parâmetros ou de ambiente; não reduza silenciosamente o conjunto de linhas.
+- A comparação principal não aplica balanceamento de classes nem reamostragem; mudanças desse tipo devem ser registradas como outro protocolo.
+- O Parquet compartilhado contém apenas os campos acordados, mas continua sendo um conjunto de dados de acidentes. Mantenha-o na pasta de equipe autorizada.
 
-![Comparação exploratória de modelos](../outputs/comparacao_modelos.png)
-
-Os arquivos são gerados localmente e ignorados pelo Git. A execução também registra `metricas_modelos.csv`, que deve ser revisado antes de citar resultados.
-
-## Limitações e controles
-
-- Ausências, proporções e métricas dependem da amostra e da edição exata do CSV. Para relatório formal, registre contagens, semente, tamanho amostral e versões das bibliotecas.
-- A validação aleatória pode misturar períodos, locais e eventos correlacionados entre treino e validação; os resultados não estimam desempenho futuro nem causalidade. Uma avaliação robusta exigiria separação temporal ou geográfica e análise de desbalanceamento.
-- Acurácia pode mascarar desempenho fraco nas classes minoritárias; F1 macro dá peso igual às classes observadas, mas não elimina viés de amostragem ou de rótulo.
-- Algumas categorias raras são agrupadas pelo `OneHotEncoder` (`min_frequency=10`); valores de predição fora do treino são tolerados.
-- Não há validação externa do significado dos campos nem deduplicação/checagem de consistência temporal ou espacial nesta demonstração.
-- Para auditoria completa, execute `python prepare_accidents.py US_Accidents_March23.csv --output-dir prepared`. Esse fluxo gera `prepared/report.json` com contagem total, esquema tipado, ausências, problemas de conversão e verificações adicionais; conserva as linhas e não corrige silenciosamente valores incertos.
-- O CSV contém coordenadas, localidades, descrições e identificadores. Não exporte linhas nem publique o CSV. Reveja saídas agregadas para evitar detalhamento excessivo ou reidentificação.
-
-## Resultado desta versão
-
-Não há métricas de amostra registradas nesta versão. Gere os gráficos localmente e transcreva os números observados no registro de experimentos antes de apresentar conclusões quantitativas. O relatório JSON da preparação completa também não foi gerado aqui.
+Não há resultados de modelos registrados até que os JSONs de Colab sejam recebidos. Gere as tabelas com `python scripts/aggregate_colab_results.py` e abra o painel com `streamlit run app.py`.

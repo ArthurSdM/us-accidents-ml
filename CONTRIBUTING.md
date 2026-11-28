@@ -1,27 +1,24 @@
-# Collaboration guide
+# Guia de colaboração
 
-## Environment
+## Preparar e compartilhar
 
-Use Python 3.14 (`.python-version`). From the repository root:
+Mantenha o CSV original apenas no computador do responsável pela preparação. Rode as instruções do README e compartilhe com a equipe somente `prepared/modeling.parquet` e `prepared/modeling_contract.json` numa pasta dedicada do Drive. O CSV original, os Parquets completos de auditoria e quaisquer credenciais permanecem fora do Git e fora dos notebooks compartilhados.
 
-```sh
-python3.14 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-```
+## Treino e resultados
 
-All direct runtime dependencies are exact-pinned in `requirements.txt` and `pyproject.toml`; update both files together. To use optional MLflow support, install `python -m pip install -e '.[tracking]'` or `python -m pip install -r requirements-mlflow.txt`. Keep local configuration and credentials in an untracked `.env` file.
+Cada integrante deve criar sua própria cópia de `notebooks/colab_model_template.ipynb`, selecionar um único `MODEL_KEY` e rodar o notebook com o mesmo Parquet e contrato. Não altere as partições, as colunas, a amostragem (sempre nenhuma) nem o protocolo sem combinar com o grupo. O treino ocorre no Colab; o repositório local não executa modelos.
 
-Keep the original CSV and generated datasets, indexes, figures, model files, and run outputs outside Git. The `.gitignore` covers the known 3 GB source file and common large data/artifact formats. Obtain source data from the agreed shared storage and record its version or checksum with each experiment.
+Ao terminar, envie o JSON criado em `colab_results/`. O arquivo guarda métricas agregadas, configuração, partições e versões das bibliotecas, sem linhas individuais do dataset. O responsável copia os JSONs para a pasta local homônima e roda `python scripts/aggregate_colab_results.py` ou abre `streamlit run app.py`.
 
-## Branches
+Este é o fluxo principal vigente: Drive para o Parquet de modelagem e seu contrato; cópia individual do notebook comum para cada integrante; JSONs agregados para o painel central. MLflow e o registrador JSONL local não são usados nessa etapa. Seus arquivos existentes permanecem preservados como recursos opcionais/históricos; não envie métricas por esses meios.
 
-- `main` is the stable default branch.
-- Name work branches `feat/<short-description>`, `fix/<short-description>`, `exp/<short-description>`, or `docs/<short-description>`.
-- Keep changes focused and merge reviewed work into `main` once a remote is configured.
+## Regras para uma comparação justa
 
-## Experiments
+- Use o mesmo `modeling.parquet` e `modeling_contract.json` que o grupo recebeu.
+- Use todas as linhas elegíveis em cada partição; não aplique sampling ou balanceamento na comparação inicial.
+- Preserve os anos de validação definidos pelo contrato.
+- Ajustes de hiperparâmetros devem ser registrados e decididos usando apenas as validações 2019–2021.
+- O teste final de 2022 a março de 2023 só pode ser avaliado depois que modelo e parâmetros estiverem congelados, usando `notebooks/colab_final_test_template.ipynb` uma única vez.
+- Não envie o CSV bruto, Parquets completos de auditoria, linhas individuais ou credenciais para o Git ou para o notebook compartilhado.
 
-Use the common `Tracker` and `RunLogger` interface in `src/ml_project/tracking.py`. The default `JsonlTracker` appends self-contained run records to `experiments.jsonl`; each record includes parameters, metric history, tags, artifact paths, status, timing, and the current Git commit. The JSONL output is ignored by Git and can be concatenated for aggregation. The local logger is not a concurrent shared database, and it records artifact paths without copying the files.
-
-MLflow is an optional dependency. For early collaboration, local JSONL records keep setup small. If centralized live tracking becomes necessary, deploy an MLflow tracking server with a shared relational backend and shared artifact storage. Avoid sharing one local `mlruns` file store across users: MLflow documents the file-based backend as maintenance-mode and recommends database storage for scale and reliability. Keep model artifacts in the designated shared artifact store, not Git.
+Se um treino exceder o limite do Colab, registre o erro e combine com o grupo uma mudança de parâmetros ou de ambiente; não reduza os dados silenciosamente. Consulte `MODEL_COMPARISON.md` e `docs/contrato_dados.md` para o protocolo completo.

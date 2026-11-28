@@ -1,53 +1,56 @@
-# Contrato de dados
+# Contrato de dados para treino no Colab
 
-## Fonte e expectativa
+## Objetivo e alvo
 
-- Arquivo local esperado: `US_Accidents_March23.csv` (ou caminho configurado em `US_ACCIDENTS_CSV`).
-- Formato: CSV UTF-8, cabeçalho presente, vírgula como separador; campos vazios são tratados como ausentes.
-- Origem esperada: edição US Accidents March 2023. O projeto não redistribui o arquivo; obtenha-o por fonte autorizada e valide os termos aplicáveis.
-- O código seleciona dez entre as 46 colunas disponíveis. Coluna ausente causa erro explícito.
+O experimento estima `Severity` (classes 1–4), que representa o impacto do incidente no trânsito. O cenário é prever a classe no momento do reporte. O CSV original contém 46 colunas e aproximadamente 7,7 milhões de registros.
 
-## Campos usados
+O contrato versão 2 usa todas as linhas, sem amostragem. A variável-alvo é `Severity`; cada integrante usa as mesmas colunas de entrada e as mesmas divisões temporais. A preparação mantém ausências e não faz imputação, reamostragem, balanceamento ou correção de valores extremos. Para clima, mantém somente medições coletadas de 0 a 60 minutos antes do início do acidente, inclusive.
 
-| Campo | Papel | Tipo esperado | Tratamento |
-|---|---|---|---|
-| `Severity` | Alvo | Inteiro categórico (classes observadas) | Conversão numérica; linhas sem alvo são removidas do ajuste |
-| `Start_Lat`, `Start_Lng` | Preditores | Decimal | Conversão numérica; mediana imputada no treino |
-| `Distance(mi)` | Preditor | Decimal, milhas | Conversão numérica; mediana imputada no treino |
-| `Temperature(F)`, `Humidity(%)` | Preditores | Decimal | Conversão numérica; mediana imputada no treino |
-| `Weather_Condition` | Preditor | Texto/categoria | Ausências imputadas pela categoria mais frequente no treino; one-hot |
-| `State` | Preditor | Código/abreviação textual | Ausências imputadas pela categoria mais frequente no treino; one-hot |
-| `Sunrise_Sunset` | Preditor | Categoria textual | Ausências imputadas pela categoria mais frequente no treino; one-hot |
-| `Start_Time` | Selecionado para exploração de tipo, atualmente não usado no modelo | Data/hora textual | Sem parsing nesta demonstração |
+## Colunas autorizadas na comparação principal
 
-## Qualidade, segurança e limites
+O arquivo `prepared/modeling.parquet` contém apenas estas entradas, as quatro classes-alvo e as variáveis de calendário derivadas de `Start_Time`:
 
-O carregador faz amostragem uniforme por reservatório de uma passagem e converte strings vazias em ausentes. A taxa de ausências é estimada nessa amostra. Não são impostas regras de intervalo para coordenadas, distância, clima ou horário, nem garantidas unicidade de `ID`, validade de timezone, consistência entre início/fim ou representatividade da amostra. Essas verificações devem ser acrescentadas antes de uso operacional.
+| Grupo | Colunas |
+|---|---|
+| Calendário derivado | `start_year`, `start_month`, `start_weekday`, `start_hour` |
+| Localização inicial | `Start_Lat`, `Start_Lng`, `State` |
+| Clima | `Temperature(F)`, `Wind_Chill(F)`, `Humidity(%)`, `Pressure(in)`, `Visibility(mi)`, `Wind_Speed(mph)`, `Precipitation(in)`, `Wind_Direction`, `Weather_Condition` |
+| Período do dia | `Sunrise_Sunset` |
+| Características da via | `Amenity`, `Bump`, `Crossing`, `Give_Way`, `Junction`, `No_Exit`, `Railway`, `Roundabout`, `Station`, `Stop`, `Traffic_Calming`, `Traffic_Signal`, `Turning_Loop` |
 
-O CSV pode conter informação potencialmente identificável ou sensível em combinação, inclusive geolocalização precisa e texto descritivo. O alvo e as colunas de texto livre/ID não são exibidos nem exportados. Mantenha o CSV local e fora do controle de versão; publique apenas agregados revisados.
+`Severity` é a coluna-alvo e não entra em `X`. `start_year` também seleciona as partições; todas as transformações de treino devem remover o alvo do conjunto de atributos e usar apenas as colunas descritas acima.
 
-## Preparação integral com DuckDB (versão 1)
+## Colunas fora da comparação principal
 
-O utilitário `prepare_accidents.py` implementa uma preparação integral do CSV
-para Parquet, separada da amostragem usada na análise exploratória. O cabeçalho
-deve corresponder às 46 colunas conhecidas, em sua ordem original; divergências
-interrompem a execução. Cada campo é lido primeiro como texto para evitar
-inferência por amostragem e preservar os valores originais. A saída
-`source.parquet` mantém inclusive as células vazias; `prepared.parquet` contém
-campos tipados segundo o mapa explícito do utilitário. Datas e números usam
-conversão tolerante: campos vazios ficam NULL, valores não conversíveis também
-ficam NULL e são contados em `report.json`. Indicadores aceitam os literais
-true/false sem distinção de caixa; outros valores não vazios são reportados.
+- `ID`: identificador, não é atributo de treino.
+- `End_Time`, `End_Lat`, `End_Lng`: dados do término/extensão do incidente, que não estão disponíveis no cenário de reporte inicial.
+- `Description`: texto livre com risco de conter informação posterior ou pistas sobre o rótulo.
+- `Source`: pode permitir que o modelo aprenda diferenças de fornecedor.
+- `Weather_Timestamp`: é usado somente para verificar disponibilidade do clima, nunca como atributo.
+- `Distance(mi)`, `City` e `County`: reservados para experiências secundárias, fora da comparação principal.
+- As demais colunas da origem não aparecem no arquivo de modelagem.
 
-Nenhuma linha é filtrada. IDs repetidos, linhas exatamente duplicadas,
-ausências, falhas de conversão e extremos são apenas registrados. Não se
-declaram intervalos válidos nem se corrigem outliers por não haver evidência
-de domínio suficiente. Para executar, instale `duckdb>=1.2,<2` e rode:
+## Disponibilidade do clima
 
-```sh
-python3 prepare_accidents.py US_Accidents_March23.csv --output-dir prepared
-```
+As medições meteorológicas só permanecem no Parquet se `Weather_Timestamp` estiver entre `Start_Time - 60 minutos` e `Start_Time`, inclusive. Assim, a medição precisa ter sido coletada no máximo uma hora antes do início do acidente e nunca depois dele. Se o horário estiver ausente, fora dessa janela ou se `Start_Time` estiver ausente, os nove campos do grupo de clima ficam nulos naquele registro; a linha do acidente é mantida. `Weather_Timestamp` não é exportado para o arquivo de modelagem.
 
-O caminho de entrada pode ser substituído pelo primeiro argumento. CSV e
-Parquet gerados são excluídos do Git. Consulte `README.md` para os artefatos
-criados e a opção de limitar o número de threads.
+## Tratamento por modelo
+
+Todos recebem os mesmos registros, alvo, colunas e partições. O Parquet preserva valores nulos. Imputação, codificação de categorias e escala, quando necessárias, são ajustadas apenas no treino de cada corte e aplicadas à respectiva validação. A primeira comparação não usa reamostragem nem pesos de classe; essa estratégia pode ser avaliada depois como uma experiência separada.
+
+## Partições temporais padrão
+
+Todos os intervalos usam `Start_Time` e o ano derivado `start_year`.
+
+| Corte | Treino completo usado naquele corte | Validação |
+|---|---|---|
+| `validation_2019` | 2016–2018 | 2019 |
+| `validation_2020` | 2016–2019 | 2020 |
+| `validation_2021` | 2016–2020 | 2021 |
+| `test_final` | 2016–2021 | 2022 até março de 2023 |
+
+As três primeiras rodadas selecionam modelos e parâmetros. O teste final não deve ser consultado nessas rodadas. Depois de congelar a escolha, ajusta-se o modelo escolhido com todos os dados até 2021 e mede-se o teste final uma vez. A comparação principal não faz amostragem: cada corte usa todas as linhas designadas a treino e validação.
+
+## Arquivos de preparação e compartilhamento
+
+`prepare_accidents.py` mantém artefatos de auditoria local (`source.parquet`, `prepared.parquet` e `report.json`) e cria `modeling.parquet` mais `modeling_contract.json`. **Somente `modeling.parquet` e o contrato JSON são compartilhados com a pasta do Colab.** O CSV original e os Parquets de auditoria permanecem locais e fora do Git.

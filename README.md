@@ -1,43 +1,66 @@
-# US Accidents — preparação e análise reproduzível
+# US Accidents — preparação e comparação colaborativa
 
-Este projeto prepara e explora localmente o dataset US Accidents March 2023. O CSV original tem cerca de 3 GB, permanece intacto e não deve ser versionado nem publicado.
+O projeto prepara o dataset US Accidents March 2023 localmente com DuckDB. O treino dos modelos acontece nos Google Colabs dos integrantes, usando o mesmo Parquet, contrato e validações temporais. O painel e os gráficos centrais leem os resultados devolvidos; não treinam modelos localmente.
 
-## Estrutura
+## Fluxo
 
-- `prepare_accidents.py`: prepara Parquet tipado e gera relatório completo de qualidade.
-- `compare_accident_models.py` / `MODEL_COMPARISON.md`: comparação controlada com busca de hiperparâmetros e teste final reservado.
-- `app.py`: painel local Streamlit/Plotly de distribuição, ausências e comparação de modelos.
-- `scripts/gerar_relatorio.py`: gráficos PNG estáticos como alternativa ao painel.
-- `docs/`: relatório de qualidade, contrato da análise, protocolo de experimentos e conclusão.
+1. Obtenha o CSV de fonte autorizada e mantenha-o local, fora do Git.
+2. Rode `prepare_accidents.py`. Ele audita a origem, preserva os artefatos completos de auditoria local e cria `prepared/modeling.parquet` com todas as linhas e apenas as colunas da comparação acordada.
+3. Compartilhe com o grupo somente `modeling.parquet` e `modeling_contract.json` por uma pasta compartilhada dedicada do Drive. Não envie o CSV nem os Parquets completos de auditoria.
+4. Cada integrante copia `notebooks/colab_model_template.ipynb`, escolhe um modelo e executa todas as três validações progressivas sem amostragem.
+5. Cada notebook salva um JSON padronizado com modelo, parâmetros, métricas, partições, tempos e memória. Copie os JSONs para `colab_results/` neste projeto.
+6. Valide e agregue os JSONs localmente em tabelas e gráficos ou abra o painel Streamlit. A seleção é pela média do F1 macro das validações 2019–2021. O teste de 2022–março de 2023 fica fora desta comparação; só após congelar a escolha, o responsável pode executá-lo uma vez pelo notebook separado de teste final.
 
-## Reproduzir
+## Ambiente local
 
-Use Python 3.14, conforme `pyproject.toml`, e instale as dependências:
+O ambiente definido pelo projeto usa Python 3.14. Nesta pasta, o `.venv` atual pode ser ativado assim:
 
 ```sh
-python3 -m pip install -r requirements.txt
+source .venv/bin/activate
 ```
 
-Coloque uma cópia autorizada do CSV neste diretório com o nome `US_Accidents_March23.csv`, ou defina `US_ACCIDENTS_CSV` para indicar outro caminho local. Não envie o CSV para o Git nem para um serviço de hospedagem.
+Em uma instalação nova:
 
 ```sh
-# Auditoria completa e preparação tipada
-python3 prepare_accidents.py US_Accidents_March23.csv --output-dir prepared
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-# Painel interativo local
+## Preparar os dados
+
+Coloque `US_Accidents_March23.csv` na raiz do projeto. Em seguida:
+
+```sh
+python prepare_accidents.py US_Accidents_March23.csv --output-dir prepared
+```
+
+O fluxo cria `prepared/modeling.parquet` (todas as linhas, sem amostragem), `prepared/modeling_contract.json` e `prepared/report.json`. `prepared/source.parquet` e `prepared/prepared.parquet` são cópias completas para auditoria local; não os compartilhe com os Colabs. O Parquet de modelagem mantém ausências e só mantém clima coletado nos 60 minutos anteriores ao início do incidente, incluindo os limites.
+
+## Treinar nos Colabs
+
+Abra `notebooks/colab_model_template.ipynb` no Colab. Faça uma cópia por integrante e altere `MODEL_KEY` para um dos modelos:
+
+`majority_baseline`, `logistic_regression`, `decision_tree`, `random_forest`, `extra_trees`, `hist_gradient_boosting`, `lightgbm` ou `catboost`.
+
+O notebook treina todas as linhas dos cortes temporais acordados; não faz amostragem. Cada notebook devolve um JSON em `colab_results/`. A disponibilidade de memória e tempo no Colab varia. Se um modelo pesado exceder os recursos, registre a falha e combinem a configuração ou o ambiente; não reduza os dados silenciosamente.
+
+## Comparar e visualizar
+
+Coloque os resultados JSON recebidos na pasta local `colab_results/`. O agregador valida a compatibilidade do contrato e das partições, rejeitando resultados incompatíveis. Gere tabelas CSV e gráficos PNG com:
+
+```sh
+python compare_accident_models.py
+```
+
+Ou abra o painel:
+
+```sh
 streamlit run app.py
-
-# Gráficos estáticos agregados
-python3 scripts/gerar_relatorio.py --saida outputs --amostra 50000
-
-# Busca controlada de modelos; ver protocolo antes da execução
-python3 compare_accident_models.py
 ```
 
-O painel e o gerador de figuras leem o CSV em uma passagem para obter uma amostra uniforme reprodutível (semente padrão 42); essa leitura pode levar alguns minutos. `prepare_accidents.py` gera `prepared/report.json` com contagens exatas e verificações, além dos Parquet locais. A busca comparativa completa pode levar mais tempo; seus resultados ficam em `model_comparison_results/`. Saídas geradas e dados brutos são excluídos do Git.
+O painel lê os mesmos resultados JSON e mostra F1 macro médio e por ano, recall por classe e matrizes de confusão. Tanto o painel quanto o agregador são apenas para validação, agregação e apresentação: não treinam candidatos. O teste final não alimenta a comparação. Consulte [o contrato de dados](docs/contrato_dados.md), [o protocolo, entradas, saídas e critérios de aceite](MODEL_COMPARISON.md) e [as instruções para colaboradores](CONTRIBUTING.md).
 
-## Contrato do arquivo de origem
+O fluxo principal de colaboração usa a pasta dedicada do Drive para `modeling.parquet` e `modeling_contract.json`, notebooks individuais derivados do template comum e JSONs agregados em `colab_results/`. O painel central lê esses JSONs. MLflow e o registro JSONL local não fazem parte do fluxo atual; os arquivos de suporte existentes são mantidos como recursos opcionais/históricos e não devem receber os resultados desta comparação.
 
-O cabeçalho esperado contém as 46 colunas da edição March 2023 na ordem declarada em `prepare_accidents.py`. Cabeçalho diferente interrompe a preparação. Cada linha de origem é preservada. `source.parquet` mantém valores textuais da fonte e `prepared.parquet` converte os campos tipados; ausências e falhas de conversão são relatadas, não corrigidas silenciosamente. Consulte [docs/contrato_dados.md](docs/contrato_dados.md) e [docs/relatorio_qualidade.md](docs/relatorio_qualidade.md).
-
-Antes de divulgar resultados, revise agregações para evitar detalhamento de locais, descrições, IDs ou coordenadas precisas. Não publique o CSV bruto.
+Esta etapa não treina modelos localmente e só deve publicar conclusões baseadas nos JSONs reais recebidos em `colab_results/` e, depois do congelamento, em `colab_final_test/`. Até esses arquivos serem entregues, não há resultados empíricos para comparar. `Severity` representa gravidade/impacto entre acidentes registrados; sem dados de exposição ao tráfego, o projeto não estima risco ou probabilidade de acidente.

@@ -1,31 +1,29 @@
 # Partições temporais comuns
 
-Este diretório define a divisão temporal compartilhada do projeto. O CSV bruto permanece intacto. `split_index.csv.gz` contém, para cada linha original, `ID`, `Start_Time`, `Severity` e ano, para auditar e reconstruir as partições sem copiar os 3 GB de atributos.
+O contrato compartilhado em `prepared/modeling_contract.json` define os cortes, e o código comum dos notebooks aplica as partições em `prepared/modeling.parquet`. Os integrantes executam os modelos no Google Colab; não é necessário gerar CSVs de partição ou índices com `ID`.
 
-## Cortes
+## Fluxo de execução
 
-Todos os intervalos são semiabertos: início incluído, fim excluído. Use `Start_Time` como registrado na base.
+- `notebooks/colab_model_template.ipynb`: cada integrante escolhe seu modelo e roda as três validações progressivas, usando todas as linhas elegíveis, sem amostragem.
+- `notebooks/colab_final_test_template.ipynb`: usar somente depois de congelar a escolha do modelo e seus parâmetros. Executa uma avaliação final no período reservado.
+- `prepared/modeling_contract.json`: fonte comum para alvo, atributos, cortes e política de teste.
+- `prepared/modeling.parquet`: base comum usada pelos notebooks.
+
+Os cortes são definidos em anos completos e intervalos com fim exclusivo:
 
 | Rodada | Treino | Avaliação |
 |---|---|---|
-| Validação 2019 | antes de 2019-01-01 | 2019-01-01 a 2020-01-01 |
-| Validação 2020 | antes de 2020-01-01 | 2020-01-01 a 2021-01-01 |
-| Validação 2021 | antes de 2021-01-01 | 2021-01-01 a 2022-01-01 |
-| Teste final | antes de 2022-01-01 | 2022-01-01 a 2023-04-01 |
+| Validação 2019 | até 2018 | 2019 |
+| Validação 2020 | até 2019 | 2020 |
+| Validação 2021 | até 2020 | 2021 |
+| Teste final | até 2021 | 2022-01-01 a 2023-04-01 |
 
-As validações são progressivas: o treino cresce a cada rodada. A seleção de modelos e qualquer ajuste ficam restritos às três validações. O teste recebe somente uma auditoria de contagem e prevalência neste manifesto; não deve orientar treino, pré-processamento, hiperparâmetros, limiares ou seleção de modelo. Não reequilibre validação ou teste.
+As validações aumentam a janela de treino. Não se reequilibram partições. Ajustes de modelo usam somente as validações 2019–2021. O teste final é executado uma única vez após congelar o modelo, sem usar o resultado para voltar a ajustar ou escolher modelos.
 
-## Auditoria calculada
+## Auditoria e materiais legados
 
-O arquivo `temporal_split_manifest.json` traz contagens e prevalência das classes `Severity` em cada janela, além das contagens por ano e mês. O CSV tem **7.728.394 linhas**, sem `Start_Time` ausente ou inválido. O período final contém 2.009.085 casos: 1.762.452 em 2022 e 246.633 entre janeiro e março de 2023. A distribuição de classes muda bastante entre anos; mantenha as métricas por classe e reporte essa mudança ao comparar resultados.
+`temporal_split_manifest.json` preserva a auditoria já calculada: contagens e prevalências de `Severity` por janela, mais contagens por ano e mês. O período final tem 2.009.085 registros: 1.762.452 em 2022 e 246.633 entre janeiro e março de 2023. A variação de classes entre os anos deve ser considerada na interpretação dos resultados.
 
-## Recriar
+O antigo índice CSV com `ID` é material legado e não participa da execução atual. `scripts/build_temporal_splits.py` e `requirements-splits.txt` também ficam identificados como artefatos da rota antiga; não os execute para preparar os Colabs e não crie novas cópias do índice. O código de divisão já está no contrato e nos notebooks comuns.
 
-Com o CSV original neste diretório raiz e Python 3.12+, instale a dependência fixada e execute:
-
-```bash
-python -m pip install -r requirements-splits.txt
-python scripts/build_temporal_splits.py
-```
-
-O script faz leitura em blocos e recria o índice comprimido e o manifesto. Não faça imputação, codificação, seleção de atributos nem reamostragem nesta etapa; essas operações pertencem ao pipeline de cada modelo e devem ser ajustadas somente no treino da rodada correspondente.
+Para usar os notebooks, coloque o Parquet e o contrato na pasta compartilhada do Google Drive indicada no próprio notebook e execute as células no Colab. Não rode o teste final durante as comparações de validação.

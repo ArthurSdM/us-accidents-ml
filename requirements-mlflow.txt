@@ -1,2 +1,3 @@
 -r requirements.txt
+# Optional historical/local tracking support; not used by the current shared Colab workflow.
 mlflow==3.18.0

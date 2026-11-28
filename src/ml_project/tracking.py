@@ -1,7 +1,8 @@
-"""Small, backend-neutral experiment logging interface.
+"""Optional local experiment logger, outside the current shared workflow.
 
-The default JSONL backend writes one self-contained record per completed run.
-Each record can be merged or uploaded independently by collaborators.
+The current shared workflow uses aggregated JSON files returned by Colab
+notebooks. This JSONL implementation is retained for local/historical use;
+it is not the official path for submitting or aggregating team results.
 """
 
 from __future__ import annotations

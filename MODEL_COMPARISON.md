@@ -1,28 +1,98 @@
-# Controlled accident-severity model comparison
+# Escopo e protocolo da análise
 
-Run `python3 compare_accident_models.py` from this folder. The script reads
-`US_Accidents_March23.csv` in chunks and retains a seeded reservoir of up to
-30,000 rows per severity class, so it does not load the 3 GB file into memory.
-The class cap and seed are constants at the top of the script.
+## Escopo e entregáveis
 
-All models use the same stratified 70/15/15 train/validation/test indices and
-the same numeric, categorical, and road-condition features. `Severity` is the
-target. Identifiers, descriptions, end times, and other post-onset fields are
-excluded. Feature preprocessing is fitted inside each model pipeline using
-training data only. Logistic regression, random forest, and LightGBM each get
-12 predefined parameter combinations. Validation macro-F1 selects the single
-winner; balanced accuracy and accuracy are also reported. The selected
-configuration is frozen, refit on train plus validation, and evaluated on the
-test partition once.
+A análise usa exclusivamente JSONs reais exportados pelos notebooks dos
+integrantes no Google Colab. Não executa treino ou previsão local, não estima
+métricas ausentes e não conclui qual modelo é melhor antes de os JSONs serem
+recebidos.
 
-Outputs go into `model_comparison_results/`:
+A seleção usa exclusivamente a média do F1 macro nas validações de 2019, 2020 e
+2021. O teste final de 2022-01-01 a 2023-04-01 (limite exclusivo) é um
+entregável separado: só ocorre uma vez, após registrar o modelo e os parâmetros
+congelados, e não pode orientar a seleção.
 
-- `validation_results.csv`: parameters, validation metrics, fit/prediction time,
-  and process peak memory observed at that point for every candidate.
-- `frozen_selection.json`: the validation-based choice.
-- `final_test_once.json`: final metrics for that frozen choice.
+Quando os arquivos estiverem disponíveis, a análise entregará:
 
-The memory field is the process high-water mark, so it includes the data,
-preprocessing, and earlier candidates; it is a run-level resource indicator,
-not an isolated per-model allocation measurement. Install dependencies with
-`python3 -m pip install pandas numpy scikit-learn lightgbm` before running.
+1. Ranking de validação por F1 macro médio, com os resultados anuais e a
+   variação entre anos para discutir estabilidade temporal.
+2. Métricas por classe (precisão, recall, F1 e suporte) e matrizes de confusão
+   para descrever erros frequentes e classes raras.
+3. Comparação de tempo de ajuste/previsão e memória reportada pelo Colab,
+   acompanhada das versões e contexto do ambiente.
+4. Registro de congelamento com modelo, parâmetros, critério, data e
+   justificativa, anterior ao teste final.
+5. Análise única do teste final em seção e arquivo separados, com métricas por
+   classe, matriz de confusão e custo computacional. Ela não altera o ranking
+   de validação.
+6. Limitações: `Severity` representa a gravidade/impacto no trânsito entre
+   acidentes registrados. Sem medidas de exposição, como volume de tráfego ou
+   viagens sem acidente, os resultados não permitem estimar risco ou
+   probabilidade de acidente.
+
+## Entradas e validações
+
+- `prepared/modeling.parquet`: dados comuns de modelagem, sem amostragem.
+- `prepared/modeling_contract.json`: versão do contrato e lista ordenada de
+  atributos usados.
+- Um JSON de validação por modelo, exportado pelo notebook e guardado em
+  `colab_results/`. Deve identificar modelo e parâmetros, registrar contrato,
+  atributos, ambiente e resultados completos das três validações, incluindo
+  métricas por classe, matrizes de confusão, tempo e memória.
+- Um JSON de teste final em `colab_final_test/`, separado dos resultados de
+  validação, exportado somente após o congelamento.
+
+As validações progressivas são:
+
+- `validation_2019`: treino em todos os anos anteriores a 2019; validação em 2019.
+- `validation_2020`: treino em todos os anos anteriores a 2020; validação em 2020.
+- `validation_2021`: treino em todos os anos anteriores a 2021; validação em 2021.
+
+Cada treino ajusta as transformações somente na partição de treino. A seleção
+ordena os modelos pela média aritmética dos três F1 macro. Também apresenta
+F1 por ano, desvio padrão, acurácia, acurácia balanceada, métricas por classe,
+matrizes de confusão, tempos e memória. As condições de execução do Colab
+podem variar; os custos são observações daquele ambiente, não garantias de
+desempenho em outro hardware.
+
+## Saídas locais
+
+Depois de copiar JSONs reais de validação para `colab_results/`, execute:
+
+```bash
+python compare_accident_models.py
+```
+
+O comando valida compatibilidade e agrega esses resultados em `outputs/`:
+
+- `colab_model_comparison.csv`: resumo por modelo.
+- `colab_fold_metrics.csv`: métricas e contagens por modelo e ano.
+- `colab_macro_f1_comparison.png`: gráfico do F1 macro médio.
+- `colab_macro_f1_by_year.png`: gráfico do F1 macro por período.
+
+O painel `streamlit run app.py` apresenta os JSONs de validação. Nenhuma dessas
+saídas inclui o teste final. Guarde o JSON final em `colab_final_test/` para a
+análise separada. O teste será apresentado em seção própria no relatório,
+sempre separado da seleção baseada na validação. Se os arquivos não existirem,
+registre a etapa como pendente; nunca substitua resultados por estimativas.
+
+## Critérios de aceite
+
+1. JSONs incompatíveis em contrato, colunas, protocolo ou períodos são
+   rejeitados e não misturados.
+2. A média de validação corresponde à média dos F1 macro de 2019, 2020 e 2021;
+   cada resultado anual e as métricas por classe continuam disponíveis.
+3. A análise local apenas valida, agrega e apresenta os JSONs recebidos. Ela
+   não carrega dados para ajuste, não treina modelos e não prevê rótulos.
+4. O congelamento precede a avaliação final e identifica exatamente a
+   configuração testada.
+5. O teste final aparece uma única vez, separado da seleção, e não é usado
+   para ajustar ou escolher modelos.
+6. Não há conclusões empíricas antes de receber os JSONs reais de validação e,
+   para a etapa final, o JSON real do teste.
+7. A conclusão explica que a base contém acidentes registrados e não possui
+   dados de exposição para inferir risco de acidente.
+
+Para preparar os dados compartilháveis, consulte o [README](README.md) e o
+[contrato de dados](docs/contrato_dados.md). Compartilhe com o Colab somente
+`prepared/modeling.parquet` e `prepared/modeling_contract.json`.
