@@ -1,71 +1,121 @@
-# US Accidents — preparação e comparação colaborativa
+# US Accidents: análise colaborativa da gravidade de acidentes
 
-O projeto prepara o dataset US Accidents March 2023 localmente com DuckDB. O treino dos modelos acontece nos Google Colabs dos integrantes, usando o mesmo Parquet, contrato e validações temporais. O painel e os gráficos centrais leem os resultados devolvidos; não treinam modelos localmente.
+## Resumo
 
-## Fluxo
+Este repositório contém o desenvolvimento do Projeto 3 da disciplina de Machine Learning. O objetivo principal é investigar o US Accidents March 2023 para responder à questão central:
 
-1. Obtenha o CSV de fonte autorizada e mantenha-o local, fora do Git.
-2. Rode `prepare_accidents.py`. Ele audita a origem, preserva os artefatos completos de auditoria local e cria `prepared/modeling.parquet` com todas as linhas e apenas as colunas da comparação acordada.
-3. Compartilhe com o grupo somente `modeling.parquet` e `modeling_contract.json` por uma pasta compartilhada dedicada do Drive. Não envie o CSV nem os Parquets completos de auditoria.
-4. Cada integrante executa um notebook Colab dedicado em `notebooks/`: `colab_logistic_regression.ipynb` ou `colab_lightgbm.ipynb`. Cada notebook executa todas as três validações progressivas sem amostragem.
-5. Cada notebook salva um JSON padronizado com modelo, parâmetros, métricas, partições, tempos e memória. Copie os JSONs para `colab_results/` neste projeto.
-6. Valide e agregue os JSONs localmente em tabelas e gráficos ou abra o painel Streamlit. A seleção é pela média do F1 macro das validações 2019–2021. O teste de 2022–março de 2023 fica fora desta comparação; só após congelar a escolha, o responsável pode executá-lo uma vez pelo notebook separado de teste final.
+“É possível prever a gravidade de um acidente a partir das informações disponíveis sobre sua localização, horário, condições meteorológicas e características da via?”
+
+A preparação é feita localmente com DuckDB. A comparação principal analisa JSONs compatíveis de execuções no Google Colab e localmente; o agregador e o painel não treinam modelos.
+
+## Fonte dos dados
+
+Usamos o arquivo `US_Accidents_March23.csv`, do dataset [US Accidents (2016–2023), de Sobhan Moosavi e colaboradores](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents?resource=download). Baixe o CSV pelo Kaggle e copie `US_Accidents_March23.csv` para a raiz deste repositório, no mesmo nível de `prepare_accidents.py`. O conjunto cobre acidentes registrados nos Estados Unidos entre fevereiro de 2016 e março de 2023. Consulte também o [site do autor](https://smoosavi.org/datasets/us_accidents) e o artigo [A Countrywide Traffic Accident Dataset](https://arxiv.org/abs/1906.05409).
+
+O CSV original fica na máquina de quem prepara os dados e não deve ser enviado ao Git. Para os Colabs, compartilhamos apenas `modeling.parquet` e `modeling_contract.json`.
+
+## Abordagem e metodologia
+
+- **Alvo:** `Severity`, classes de 1 a 4.
+- **Atributos:** os definidos no [contrato de dados](docs/contrato_dados.md); campos de identificação, término e texto livre são excluídos.
+- **Clima:** uma medição só é usada se `Weather_Timestamp` estiver entre `Start_Time − 60 minutos` e `Start_Time`, inclusive. Fora da janela, os campos meteorológicos ficam nulos e o acidente continua na base.
+- **Dados completos:** não fazemos amostragem. O Parquet mantém todas as linhas; exemplos sem `Severity` não entram no treino supervisionado nem nas métricas.
+- **Validação temporal:** treinar até 2018 e validar em 2019; até 2019 e validar em 2020; até 2020 e validar em 2021. A métrica principal de comparação é F1 macro médio.
+- **Teste final:** 2022 até março de 2023, reservado para uma única avaliação após congelar modelo e parâmetros.
+
+O desempenho estima a gravidade entre acidentes registrados; sem dados de exposição ao tráfego, não estima a probabilidade ou o risco de um acidente ocorrer.
+
+Detalhes: [lista de colunas e regras do contrato](docs/contrato_dados.md), [protocolo de comparação](docs/MODEL_COMPARISON.md) e [registro de experimentos](docs/registro_experimentos.md).
+
+## Estrutura do repositório
+
+```text
+prepare_accidents.py                prepara e audita os dados com DuckDB
+notebooks/colab_model_template.ipynb template comum de treinamento
+notebooks/decision_tree_local.ipynb       execução local da árvore de decisão
+notebooks/colab_final_test_template.ipynb avaliação final reservada
+scripts/                            valida e agrega os JSONs de resultados
+app.py                              painel interativo de comparação
+colab_results/                      JSONs das validações enviados pelo grupo
+colab_final_test/                   resultado separado do teste final
+docs/                               contrato, protocolo e registro de experimentos
+prepared/                           Parquet e relatórios gerados; fora do Git
+requirements.txt                    dependências do ambiente local
+```
 
 ## Ambiente local
 
-O ambiente definido pelo projeto usa Python 3.14. Nesta pasta, o `.venv` atual pode ser ativado assim:
+Requer Python 3.14. Na raiz do repositório:
 
-```sh
-source .venv/bin/activate
-```
-
-Em uma instalação nova:
-
-```sh
+```bash
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+`requirements.txt` instala o projeto e as dependências locais definidas em `pyproject.toml`, sem manter uma segunda lista de versões. Cada JSON precisa identificar seu ambiente em `runtime.platform`.
+
+## Fluxo
+
+1. Obter o CSV original de fonte autorizada e mantê-lo fora do Git.
+2. Gerar `prepared/modeling.parquet` e `prepared/modeling_contract.json`.
+3. Cada integrante cria ou copia seu notebook, escolhe um modelo e executa as mesmas três validações, sem amostragem, no Colab ou localmente.
+4. Salve no repositório a versão do notebook usada em `notebooks/` antes de executar o comparador, para manter o experimento rastreável.
+5. Coloque o JSON padronizado produzido pelo notebook em `colab_results/`.
+6. Compare os modelos no agregador ou no painel. Ele lê os arquivos `.json` diretamente em `colab_results/`, sem lista fixa de famílias. Arquivos com esquema, protocolo, contrato ou ambiente não identificados/incompatíveis são ignorados com o motivo exibido; as execuções precisam compartilhar contrato e partições.
+7. Depois de escolher e congelar o modelo e seus parâmetros, execute o notebook de teste final uma única vez.
+
 ## Preparar os dados
 
-Coloque `US_Accidents_March23.csv` na raiz do projeto. Em seguida:
+Baixe `US_Accidents_March23.csv` pela [página do dataset no Kaggle](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents?resource=download) e copie-o para a raiz do repositório, ao lado de `prepare_accidents.py`. O CSV é ignorado pelo Git; não o envie ao GitHub. Depois execute:
 
-```sh
+```bash
 python prepare_accidents.py US_Accidents_March23.csv --output-dir prepared
 ```
 
-O fluxo cria `prepared/modeling.parquet` (todas as linhas, sem amostragem), `prepared/modeling_contract.json` e `prepared/report.json`. `prepared/source.parquet` e `prepared/prepared.parquet` são cópias completas para auditoria local; não os compartilhe com os Colabs. O Parquet de modelagem mantém ausências e só mantém clima coletado nos 60 minutos anteriores ao início do incidente, incluindo os limites.
+O processo cria `modeling.parquet`, `modeling_contract.json` e `report.json`. Também gera `source.parquet` e `prepared.parquet` para auditoria local; não compartilhe esses arquivos de auditoria.
 
-## Treinar nos Colabs
+## Treinar os modelos
 
-Abra no Colab um notebook dedicado ao modelo. Para novos candidatos, use `notebooks/colab_model_template.ipynb` e altere `MODEL_KEY`. Os notebooks disponíveis são:
+Use `notebooks/colab_model_template.ipynb` como base e faça uma cópia por integrante. Execute-o no Google Colab ou localmente, usando o mesmo `modeling.parquet` e `modeling_contract.json` compartilhados pelo grupo. O template contém baseline, Regressão Logística, árvores, Random Forest, Extra Trees, HistGradientBoosting, LightGBM e CatBoost. O comparador também aceita outras famílias, como SVM, desde que o JSON siga o mesmo esquema, contrato e partições.
 
-- `notebooks/colab_logistic_regression.ipynb` — Regressão Logística multinomial.
-- `notebooks/colab_lightgbm.ipynb` — LightGBM com categorias nativas.
-
-O template comum aceita estes modelos:
-
-`majority_baseline`, `logistic_regression`, `decision_tree`, `random_forest`, `extra_trees`, `hist_gradient_boosting`, `lightgbm` ou `catboost`.
-
-O notebook treina todas as linhas dos cortes temporais acordados; não faz amostragem. Cada notebook devolve um JSON em `colab_results/`. A disponibilidade de memória e tempo no Colab varia. Se um modelo pesado exceder os recursos, registre a falha e combinem a configuração ou o ambiente; não reduza os dados silenciosamente.
+Cada execução usa todas as linhas elegíveis dos períodos definidos pelo contrato e grava um JSON de resultados. Mantenha a versão do notebook executada em `notebooks/` e copie o JSON para `colab_results/` antes de comparar. Se um treino exceder os recursos disponíveis, registre a ocorrência.
 
 ## Comparar e visualizar
 
-Coloque os resultados JSON recebidos na pasta local `colab_results/`. O agregador valida a compatibilidade do contrato e das partições, rejeitando resultados incompatíveis. Gere tabelas CSV e gráficos PNG com:
+Com a versão do notebook usada salva em `notebooks/`, copie os JSONs das validações para `colab_results/` e execute:
 
-```sh
+```bash
 python compare_accident_models.py
 ```
 
-Ou abra o painel:
+O comando gera tabelas e gráficos em `outputs/`. Para abrir a interface:
 
-```sh
+```bash
 streamlit run app.py
 ```
 
-O painel lê os mesmos resultados JSON e mostra F1 macro médio e por ano, recall por classe e matrizes de confusão. Tanto o painel quanto o agregador são apenas para validação, agregação e apresentação: não treinam candidatos. O teste final não alimenta a comparação. Consulte [o contrato de dados](docs/contrato_dados.md), [o protocolo, entradas, saídas e critérios de aceite](MODEL_COMPARISON.md) e [as instruções para colaboradores](CONTRIBUTING.md).
+O agregador e o app leem os JSONs produzidos pelos notebooks; eles não executam notebooks nem treinam modelos. Resultados incompatíveis de esquema, contrato ou partições são ignorados e listados com o motivo. Colab e execução local são aceitos; se forem misturados, o painel identifica cada ambiente e avisa que tempo e memória dependem do hardware. Use um JSON por configuração avaliada; variações intencionais de parâmetros devem ser identificadas para não confundir versões do mesmo modelo.
 
-O fluxo principal de colaboração usa a pasta dedicada do Drive para `modeling.parquet` e `modeling_contract.json`, notebooks individuais derivados do template comum e JSONs agregados em `colab_results/`. O painel central lê esses JSONs. MLflow e o registro JSONL local não fazem parte do fluxo atual; os arquivos de suporte existentes são mantidos como recursos opcionais/históricos e não devem receber os resultados desta comparação.
+## Executar o teste final
 
-Esta etapa não treina modelos localmente e só deve publicar conclusões baseadas nos JSONs reais recebidos em `colab_results/` e, depois do congelamento, em `colab_final_test/`. Até esses arquivos serem entregues, não há resultados empíricos para comparar. `Severity` representa gravidade/impacto entre acidentes registrados; sem dados de exposição ao tráfego, o projeto não estima risco ou probabilidade de acidente.
+Faça esta etapa somente depois de registrar no grupo qual modelo e quais parâmetros foram congelados com base nas validações de 2019–2021. No Google Colab, abra `notebooks/colab_final_test_template.ipynb`, monte o mesmo Drive e confirme que `prepared/modeling.parquet` e `prepared/modeling_contract.json` são os mesmos usados nas validações. Edite `MODEL_KEY` e os parâmetros no notebook para corresponderem exatamente à escolha congelada; depois execute as células em ordem uma única vez.
+
+O notebook treina com os anos anteriores a 2022 e avalia o período de 2022-01-01 a 2023-03-31 (limite superior exclusivo em 2023-04-01). Ele salva `<model_key>_final_test.json` na pasta `colab_final_test/` do Drive. Copie esse arquivo para `colab_final_test/` neste repositório e registre os números no relatório. **Não coloque esse JSON em `colab_results/` e não use o resultado para trocar o modelo ou ajustar parâmetros.**
+
+## Protótipo interativo
+
+Já temos um protótipo em Streamlit para explorar a comparação: F1 macro, métricas por ano, recall por classe e matrizes de confusão. **Ainda não temos uma interface para informar as características de um novo acidente e receber uma previsão.** Depois da seleção, o notebook de teste final avalia o modelo escolhido, mas não salva um artefato pronto para inferência. Essa interface de previsão será uma etapa posterior, após congelar, avaliar e salvar o modelo final.
+
+## Equipe de desenvolvimento
+
+<p align="center">
+  <a href="https://github.com/ArthurSdM">
+    <img src="assets/team/arthur.jpg" width="120" alt="Foto de perfil de Arthur Sobral de Macêdo"><br>
+    Arthur Sobral de Macêdo — <code>ArthurSdM</code>
+  </a>
+</p>
+
+[Repositório no GitHub](https://github.com/ArthurSdM/us-accidents-ml)
+
+O histórico atual do repositório identifica Arthur como colaborador. Os demais integrantes podem ser adicionados aqui com nome, foto pública e perfil GitHub.

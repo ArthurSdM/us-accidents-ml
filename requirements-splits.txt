@@ -1,2 +1,0 @@
-# Legacy dependency for the retired local index generator; not needed in Colab.
-pandas==3.1.1

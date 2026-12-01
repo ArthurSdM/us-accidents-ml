@@ -2,10 +2,10 @@
 
 ## Escopo e entregáveis
 
-A análise usa exclusivamente JSONs reais exportados pelos notebooks dos
-integrantes no Google Colab. Não executa treino ou previsão local, não estima
-métricas ausentes e não conclui qual modelo é melhor antes de os JSONs serem
-recebidos.
+A análise usa exclusivamente JSONs reais exportados por execuções compatíveis
+nos notebooks, tanto no Google Colab quanto localmente. Não executa treino ou
+previsão local, não estima métricas ausentes e não conclui qual modelo é melhor
+antes de os JSONs serem recebidos.
 
 A seleção usa exclusivamente a média do F1 macro nas validações de 2019, 2020 e
 2021. O teste final de 2022-01-01 a 2023-04-01 (limite exclusivo) é um
@@ -18,8 +18,9 @@ Quando os arquivos estiverem disponíveis, a análise entregará:
    variação entre anos para discutir estabilidade temporal.
 2. Métricas por classe (precisão, recall, F1 e suporte) e matrizes de confusão
    para descrever erros frequentes e classes raras.
-3. Comparação de tempo de ajuste/previsão e memória reportada pelo Colab,
-   acompanhada das versões e contexto do ambiente.
+3. Comparação de tempo de ajuste/previsão e memória reportada por cada
+   execução, acompanhada das versões e do ambiente. Com ambientes diferentes,
+   esses custos são observações, não um benchmark controlado.
 4. Registro de congelamento com modelo, parâmetros, critério, data e
    justificativa, anterior ao teste final.
 5. Análise única do teste final em seção e arquivo separados, com métricas por
@@ -38,7 +39,8 @@ Quando os arquivos estiverem disponíveis, a análise entregará:
 - Um JSON de validação por modelo, exportado pelo notebook e guardado em
   `colab_results/`. Deve identificar modelo e parâmetros, registrar contrato,
   atributos, ambiente e resultados completos das três validações, incluindo
-  métricas por classe, matrizes de confusão, tempo e memória.
+  métricas por classe, matrizes de confusão, tempo e memória. `runtime.platform`
+  deve identificar o ambiente, que pode ser Google Colab ou local.
 - Um JSON de teste final em `colab_final_test/`, separado dos resultados de
   validação, exportado somente após o congelamento.
 
@@ -78,8 +80,12 @@ registre a etapa como pendente; nunca substitua resultados por estimativas.
 
 ## Critérios de aceite
 
-1. JSONs incompatíveis em contrato, colunas, protocolo ou períodos são
-   rejeitados e não misturados.
+1. O agregador lê todos os arquivos `.json` diretamente em `colab_results/`,
+   sem limite de quantidade ou lista fixa de modelos. JSONs incompatíveis em
+   ambiente, contrato, colunas, protocolo ou períodos são ignorados com o
+  motivo listado, nunca misturados à comparação. Resultados locais e do Colab
+  podem ser comparados nas métricas se contrato e partições coincidirem; os
+  recursos computacionais devem ser interpretados considerando os ambientes.
 2. A média de validação corresponde à média dos F1 macro de 2019, 2020 e 2021;
    cada resultado anual e as métricas por classe continuam disponíveis.
 3. A análise local apenas valida, agrega e apresenta os JSONs recebidos. Ela

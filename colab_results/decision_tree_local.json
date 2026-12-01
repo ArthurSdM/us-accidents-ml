@@ -43,8 +43,9 @@
   "parameters": {
     "criterion": "gini",
     "max_depth": 24,
-    "min_samples_leaf": 100,
+    "min_samples_leaf": 25,
     "class_weight": null,
+    "ccp_alpha": 0.0,
     "random_state": 42
   },
   "preprocessing": {
@@ -55,7 +56,7 @@
     "class_weights": "none",
     "resampling": "none"
   },
-  "created_at_utc": "2026-11-30T14:20:23.537115+00:00",
+  "created_at_utc": "2026-12-01T05:53:56.007575+00:00",
   "runtime": {
     "platform": "Local VS Code",
     "python": "3.14.7",
@@ -72,21 +73,22 @@
       "validation_year": 2019,
       "train_rows": 2022340,
       "validation_rows": 954303,
-      "fit_seconds": 181.631,
+      "fit_seconds": 241.336,
       "predict_seconds": 0.228,
-      "peak_rss_mb": 848.1,
+      "peak_rss_mb": 767.3,
       "parameters": {
         "criterion": "gini",
         "max_depth": 24,
-        "min_samples_leaf": 100,
+        "min_samples_leaf": 25,
         "class_weight": null,
+        "ccp_alpha": 0.0,
         "random_state": 42
       },
       "metrics": {
-        "accuracy": 0.7288649412188791,
-        "balanced_accuracy": 0.3689140626260278,
-        "macro_f1": 0.36752976276394056,
-        "weighted_f1": 0.7285601852215061,
+        "accuracy": 0.7333184533633448,
+        "balanced_accuracy": 0.3784280749758662,
+        "macro_f1": 0.37984905032680744,
+        "weighted_f1": 0.7339190312950377,
         "per_class": {
           "1": {
             "precision": 0.0,
@@ -95,48 +97,48 @@
             "support": 203
           },
           "2": {
-            "precision": 0.8399364012202593,
-            "recall": 0.7930098932781511,
-            "f1": 0.8157988761004663,
+            "precision": 0.8435812143931734,
+            "recall": 0.7952913924992443,
+            "f1": 0.818724867154962,
             "support": 688144
           },
           "3": {
-            "precision": 0.4933181518547372,
-            "recall": 0.6229730127431649,
-            "f1": 0.5506160131842243,
+            "precision": 0.5020775623268698,
+            "recall": 0.6309569355862654,
+            "f1": 0.5591874223350802,
             "support": 237853
           },
           "4": {
-            "precision": 0.39561217268223636,
-            "recall": 0.05967334448279543,
-            "f1": 0.10370416177107167,
+            "precision": 0.3700135480957399,
+            "recall": 0.08746397181795537,
+            "f1": 0.14148391181718759,
             "support": 28103
           }
         },
         "confusion_matrix": [
           [
             0,
-            158,
-            45,
-            0
+            159,
+            43,
+            1
           ],
           [
             0,
-            545705,
-            141022,
-            1417
+            547275,
+            138251,
+            2618
           ],
           [
             0,
-            88532,
-            148176,
-            1145
+            86212,
+            150075,
+            1566
           ],
           [
             0,
-            15303,
-            11123,
-            1677
+            15106,
+            10539,
+            2458
           ]
         ]
       }
@@ -148,21 +150,22 @@
       "validation_year": 2020,
       "train_rows": 2976643,
       "validation_rows": 1178913,
-      "fit_seconds": 387.476,
-      "predict_seconds": 0.307,
-      "peak_rss_mb": 848.1,
+      "fit_seconds": 524.979,
+      "predict_seconds": 0.303,
+      "peak_rss_mb": 803.3,
       "parameters": {
         "criterion": "gini",
         "max_depth": 24,
-        "min_samples_leaf": 100,
+        "min_samples_leaf": 25,
         "class_weight": null,
+        "ccp_alpha": 0.0,
         "random_state": 42
       },
       "metrics": {
-        "accuracy": 0.7064796129994325,
-        "balanced_accuracy": 0.35180347167512377,
-        "macro_f1": 0.32942855662039416,
-        "weighted_f1": 0.7145897077057747,
+        "accuracy": 0.7045515657219829,
+        "balanced_accuracy": 0.3597215496249271,
+        "macro_f1": 0.33477981645716065,
+        "weighted_f1": 0.7145193050917978,
         "per_class": {
           "1": {
             "precision": 0.0,
@@ -171,48 +174,48 @@
             "support": 28371
           },
           "2": {
-            "precision": 0.8557984331514397,
-            "recall": 0.7791843258328935,
-            "f1": 0.8156963387163654,
+            "precision": 0.8592416186898305,
+            "recall": 0.7724935581288546,
+            "f1": 0.8135616915585551,
             "support": 934123
           },
           "3": {
-            "precision": 0.33879680502331594,
-            "recall": 0.5542535284215978,
-            "f1": 0.42053469456258774,
+            "precision": 0.3420436591106955,
+            "recall": 0.5723056670551168,
+            "f1": 0.42818104391279604,
             "support": 185352
           },
           "4": {
-            "precision": 0.09098848749503771,
-            "recall": 0.0737760324460038,
-            "f1": 0.08148319320262368,
+            "precision": 0.10090444628555648,
+            "recall": 0.09408697331573695,
+            "f1": 0.09737653035729157,
             "support": 31067
           }
         },
         "confusion_matrix": [
           [
             0,
-            23578,
-            4636,
-            157
+            23220,
+            4993,
+            158
           ],
           [
             0,
-            727854,
-            184982,
-            21287
+            721604,
+            188342,
+            24177
           ],
           [
             0,
-            81166,
-            102732,
-            1454
+            77564,
+            106078,
+            1710
           ],
           [
             0,
-            17899,
-            10876,
-            2292
+            17427,
+            10717,
+            2923
           ]
         ]
       }
@@ -224,71 +227,72 @@
       "validation_year": 2021,
       "train_rows": 4155556,
       "validation_rows": 1563753,
-      "fit_seconds": 595.465,
-      "predict_seconds": 0.371,
-      "peak_rss_mb": 848.1,
+      "fit_seconds": 819.905,
+      "predict_seconds": 0.391,
+      "peak_rss_mb": 1158.7,
       "parameters": {
         "criterion": "gini",
         "max_depth": 24,
-        "min_samples_leaf": 100,
+        "min_samples_leaf": 25,
         "class_weight": null,
+        "ccp_alpha": 0.0,
         "random_state": 42
       },
       "metrics": {
-        "accuracy": 0.7878501272259749,
-        "balanced_accuracy": 0.3059067396444073,
-        "macro_f1": 0.29160756952106637,
-        "weighted_f1": 0.8041106125109205,
+        "accuracy": 0.7772058630742835,
+        "balanced_accuracy": 0.3157887107932406,
+        "macro_f1": 0.297727108617332,
+        "weighted_f1": 0.7991656637671082,
         "per_class": {
           "1": {
-            "precision": 0.0,
-            "recall": 0.0,
-            "f1": 0.0,
+            "precision": 9.810654370646523e-05,
+            "recall": 0.006622516556291391,
+            "f1": 0.00019334880123743234,
             "support": 151
           },
           "2": {
-            "precision": 0.9091022704567528,
-            "recall": 0.8510820234748973,
-            "f1": 0.8791358979322889,
+            "precision": 0.9115308855972266,
+            "recall": 0.8355421095052246,
+            "f1": 0.8718839352060496,
             "support": 1384628
           },
           "3": {
-            "precision": 0.21244109406164188,
-            "recall": 0.3589154877266435,
-            "f1": 0.26690302105094005,
+            "precision": 0.2170366226146914,
+            "recall": 0.387709761285748,
+            "f1": 0.2782892775694887,
             "support": 148085
           },
           "4": {
-            "precision": 0.04046909545323464,
-            "recall": 0.013629447376088575,
-            "f1": 0.02039135910103652,
+            "precision": 0.05185633575464084,
+            "recall": 0.03328045582569847,
+            "f1": 0.040541872892552205,
             "support": 30889
           }
         },
         "confusion_matrix": [
           [
-            0,
-            146,
-            5,
+            1,
+            141,
+            9,
             0
           ],
           [
-            6343,
-            1178432,
-            190025,
-            9828
+            9258,
+            1156915,
+            200233,
+            18222
           ],
           [
-            395,
-            94386,
-            53150,
-            154
+            630,
+            89467,
+            57414,
+            574
           ],
           [
-            166,
-            23295,
-            7007,
-            421
+            304,
+            22677,
+            6880,
+            1028
           ]
         ]
       }

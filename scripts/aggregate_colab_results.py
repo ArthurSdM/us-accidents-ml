@@ -1,4 +1,4 @@
-"""Create central comparison tables and charts from Google Colab result JSONs."""
+"""Create central comparison tables and charts from notebook result JSONs."""
 
 from __future__ import annotations
 
@@ -22,9 +22,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("outputs"))
     args = parser.parse_args()
 
-    results = load_result_files(args.results)
+    rejected: list[dict[str, str]] = []
+    results = load_result_files(args.results, rejected=rejected)
+    for item in rejected:
+        print(f"Ignorado {item['file']}: {item['reason']}")
     if not results:
-        raise SystemExit(f"Nenhum JSON padronizado encontrado em {args.results.resolve()}")
+        raise SystemExit(f"Nenhum JSON compatível encontrado em {args.results.resolve()}")
     summary, folds = summarize_results(results)
     args.output.mkdir(parents=True, exist_ok=True)
     summary_frame = pd.DataFrame(summary)
@@ -39,7 +42,7 @@ def main() -> int:
     ax.barh(plot["model"], plot["macro_f1_mean"], color="#3569a8")
     ax.set_xlim(0, 1)
     ax.set_xlabel("F1 macro médio nas validações temporais")
-    ax.set_title("Comparação dos modelos treinados no Colab")
+    ax.set_title("Comparação dos modelos")
     ax.grid(axis="x", alpha=0.2)
     fig.tight_layout()
     fig.savefig(args.output / "colab_macro_f1_comparison.png", dpi=160)

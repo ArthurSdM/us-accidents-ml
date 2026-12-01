@@ -1,4 +1,4 @@
-"""Load and summarize standardized results returned by Colab notebooks."""
+"""Load and summarize standardized results produced by training notebooks."""
 
 from __future__ import annotations
 
@@ -12,8 +12,12 @@ EXPECTED_FOLDS = ["validation_2019", "validation_2020", "validation_2021"]
 RESULT_SCHEMA_VERSION = 1
 
 
-def load_result_files(directory: str | Path) -> list[dict[str, Any]]:
-    """Read result JSON files and reject incompatible runs instead of mixing them."""
+def load_result_files(
+    directory: str | Path,
+    *,
+    rejected: list[dict[str, str]] | None = None,
+) -> list[dict[str, Any]]:
+    """Read every compatible JSON and collect incompatible files for review."""
     root = Path(directory)
     if not root.exists():
         return []
@@ -26,13 +30,19 @@ def load_result_files(directory: str | Path) -> list[dict[str, Any]]:
         expected_features = tuple(local_contract["feature_columns"])
     results = []
     for path in sorted(root.glob("*.json")):
-        result = json.loads(path.read_text(encoding="utf-8"))
-        validate_result(
-            result,
-            path,
-            expected_contract_version=expected_contract_version,
-            expected_features=expected_features,
-        )
+        try:
+            result = json.loads(path.read_text(encoding="utf-8"))
+            validate_result(
+                result,
+                path,
+                expected_contract_version=expected_contract_version,
+                expected_features=expected_features,
+            )
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            if rejected is None:
+                raise
+            rejected.append({"file": path.name, "reason": str(exc)})
+            continue
         result["_filename"] = path.name
         results.append(result)
     return results
@@ -45,15 +55,22 @@ def validate_result(
     expected_contract_version: int | None = None,
     expected_features: tuple[str, ...] | None = None,
 ) -> None:
+    if not isinstance(result, dict):
+        raise ValueError(f"{source}: o JSON deve conter um objeto na raiz")
     required = {
         "schema_version", "model_name", "model_key", "contract_version",
-        "split_strategy", "sampling", "feature_columns", "fold_results",
+        "split_strategy", "sampling", "feature_columns", "fold_results", "runtime",
     }
     missing = required - set(result)
     if missing:
         raise ValueError(f"{source}: campos ausentes no resultado: {', '.join(sorted(missing))}")
     if result["schema_version"] != RESULT_SCHEMA_VERSION:
         raise ValueError(f"{source}: schema_version incompatível ({result['schema_version']})")
+    if not isinstance(result["runtime"], dict):
+        raise ValueError(f"{source}: runtime deve ser um objeto com informações do ambiente")
+    platform = result["runtime"].get("platform")
+    if not isinstance(platform, str) or not platform.strip():
+        raise ValueError(f"{source}: runtime.platform deve identificar o ambiente de execução")
     if expected_contract_version is not None and result["contract_version"] != expected_contract_version:
         raise ValueError(
             f"{source}: contrato v{result['contract_version']} não corresponde ao contrato local v{expected_contract_version}"
@@ -91,12 +108,15 @@ def summarize_results(results: list[dict[str, Any]]) -> tuple[list[dict[str, Any
         summary = {
             "model_key": result["model_key"],
             "model": model,
+            "execution_platform": result["runtime"]["platform"],
             "macro_f1_mean": mean(macro),
             "macro_f1_std": pstdev(macro),
             "accuracy_mean": mean(float(m["accuracy"]) for m in fold_metrics),
             "balanced_accuracy_mean": mean(float(m["balanced_accuracy"]) for m in fold_metrics),
             "fit_seconds_mean": mean(float(f["fit_seconds"]) for f in result["fold_results"]),
             "predict_seconds_mean": mean(float(f["predict_seconds"]) for f in result["fold_results"]),
+            "peak_rss_mb_mean": mean(float(f["peak_rss_mb"]) for f in result["fold_results"]),
+            "peak_rss_mb_max": max(float(f["peak_rss_mb"]) for f in result["fold_results"]),
             "contract_version": result["contract_version"],
         }
         for label in ("1", "2", "3", "4"):
