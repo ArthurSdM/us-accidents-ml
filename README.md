@@ -38,6 +38,7 @@ scripts/                            valida e agrega os JSONs de resultados
 app.py                              painel interativo de comparação
 colab_results/                      JSONs das validações enviados pelo grupo
 colab_final_test/                   resultado separado do teste final
+run_final_test.py                   avaliação final local de LightGBM, uma vez
 docs/                               contrato, protocolo e registro de experimentos
 prepared/                           Parquet e relatórios gerados; fora do Git
 requirements.txt                    dependências do ambiente local
@@ -97,15 +98,15 @@ streamlit run app.py
 
 O agregador e o app leem os JSONs produzidos pelos notebooks; eles não executam notebooks nem treinam modelos. Resultados incompatíveis de esquema, contrato ou partições são ignorados e listados com o motivo. Colab e execução local são aceitos; se forem misturados, o painel identifica cada ambiente e avisa que tempo e memória dependem do hardware. Use um JSON por configuração avaliada; variações intencionais de parâmetros devem ser identificadas para não confundir versões do mesmo modelo.
 
-## Executar o teste final
+## Resultado do teste final
 
-Faça esta etapa somente depois de registrar no grupo qual modelo e quais parâmetros foram congelados com base nas validações de 2019–2021. No Google Colab, abra `notebooks/colab_final_test_template.ipynb`, monte o mesmo Drive e confirme que `prepared/modeling.parquet` e `prepared/modeling_contract.json` são os mesmos usados nas validações. Edite `MODEL_KEY` e os parâmetros no notebook para corresponderem exatamente à escolha congelada; depois execute as células em ordem uma única vez.
+O teste final foi executado localmente uma vez com LightGBM, após o congelamento da configuração. O treino usou 5.719.309 linhas rotuladas até 2021; o teste usou 2.009.085 linhas entre 2022-01-01 e 2023-03-31. F1 macro: **0,2758**; acurácia: **0,9046**; acurácia balanceada: **0,2752**. A avaliação completa está em `colab_final_test/lightgbm_final_test.json`, com o registro de congelamento em `colab_final_test/lightgbm_freeze.json`.
 
-O notebook treina com os anos anteriores a 2022 e avalia o período de 2022-01-01 a 2023-03-31 (limite superior exclusivo em 2023-04-01). Ele salva `<model_key>_final_test.json` na pasta `colab_final_test/` do Drive. Copie esse arquivo para `colab_final_test/` neste repositório e registre os números no relatório. **Não coloque esse JSON em `colab_results/` e não use o resultado para trocar o modelo ou ajustar parâmetros.**
+O comando local usado foi `source .venv/bin/activate && python run_final_test.py`. O script agora bloqueia nova avaliação se encontrar um resultado final na pasta. **Não execute o notebook de teste final do Colab nem tente rodar novamente o script contra este mesmo holdout.** O resultado não entra no ranking de validação e não deve ser usado para alterar parâmetros.
 
 ## Protótipo interativo
 
-Já temos um protótipo em Streamlit para explorar a comparação: F1 macro, métricas por ano, recall por classe e matrizes de confusão. **Ainda não temos uma interface para informar as características de um novo acidente e receber uma previsão.** Depois da seleção, o notebook de teste final avalia o modelo escolhido, mas não salva um artefato pronto para inferência. Essa interface de previsão será uma etapa posterior, após congelar, avaliar e salvar o modelo final.
+Já temos um protótipo em Streamlit para explorar a comparação: F1 macro, métricas por ano, recall por classe e matrizes de confusão. **Ainda não temos uma interface para informar as características de um novo acidente e receber uma previsão.** O notebook ou script local de teste final avalia o modelo escolhido e salva métricas, mas não salva um artefato pronto para inferência. Essa interface de previsão será uma etapa posterior, após congelar, avaliar e salvar o modelo final.
 
 ## Equipe de desenvolvimento
 

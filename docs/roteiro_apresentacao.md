@@ -40,6 +40,18 @@ O projeto investiga se informações disponíveis no reporte — localização i
 - **pandas e Matplotlib**: consolidação das métricas e produção de tabelas e gráficos estáticos.
 - **Streamlit**: interface local rápida para explorar os resultados sem criar uma aplicação web separada. O painel lê JSONs; não carrega nem publica o CSV.
 
+## Como cada modelo funciona e por que entrou na comparação
+
+- **Regressão logística multinomial:** combina atributos linearmente e estima probabilidades para as quatro classes. É uma referência linear; as versões standard e MaxAbs comparam duas formas de escalar os dados, algo que afeta modelos lineares.
+- **Árvore de decisão:** cria uma sequência de regras com cortes nos atributos. É fácil de explicar e capta relações não lineares, mas uma árvore isolada pode se ajustar demais ao treino.
+- **Random Forest:** agrega muitas árvores treinadas em amostras bootstrap e subconjuntos de atributos. Isso busca reduzir a instabilidade de uma árvore única; a configuração local usou pesos balanceados por árvore.
+- **HistGradientBoosting:** constrói árvores em sequência, agrupando valores em histogramas; cada etapa tenta corrigir erros anteriores com uma representação compacta.
+- **LightGBM:** boosting de árvores eficiente para tabelas grandes; aceita categorias pandas e valores numéricos ausentes, sem one-hot nem imputação neste pipeline.
+- **CatBoost:** boosting de árvores com tratamento nativo de categorias, incluído como alternativa forte para dados tabulares.
+- **SVM linear (LinearSVC):** procura uma fronteira linear com margem ampla no espaço de atributos codificados. Compara outra família de modelos, com comportamento diferente das árvores.
+
+Essas famílias permitem comparar uma referência simples, um modelo linear, uma árvore única, conjuntos de árvores e métodos de boosting/margem, mantendo dados e cortes temporais comuns.
+
 ## 5. Resultados de validação disponíveis
 
 O agregador foi executado durante a revisão e encontrou nove JSONs compatíveis: oito execuções locais e uma no Colab. F1 macro médio é a média aritmética dos três anos de validação.
@@ -53,7 +65,6 @@ O agregador foi executado durante a revisão e encontrou nove JSONs compatíveis
 | Regressão logística — maxabs | 0,2825 | 0,2958 | 0,2805 | 0,2712 |
 | Regressão logística — standard | 0,2744 | 0,2700 | 0,2747 | 0,2786 |
 | Random Forest | 0,2736 | 0,2944 | 0,2714 | 0,2550 |
-| Extra Trees | 0,2727 | 0,2835 | 0,2659 | 0,2687 |
 | SVM (LinearSVC) | 0,2650 | 0,2577 | 0,2703 | 0,2669 |
 
 CatBoost lidera por F1 macro médio nas validações disponíveis; isso **não** significa que a escolha esteja congelada nem antecipa o resultado do teste final. Os escores de CatBoost, LightGBM, árvore e HistGradientBoosting caem de 2019 a 2021. A classe 1 tem F1 próximo de zero em todos os modelos e há confusão frequente entre as classes 2 e 3. Portanto, deve-se apresentar o desempenho por classe, não apenas a média. Tempo e memória são observações de execuções locais/Colab com hardwares diferentes, não uma comparação controlada.
@@ -62,7 +73,7 @@ CatBoost lidera por F1 macro médio nas validações disponíveis; isso **não**
 
 1. Leia o ranking e as métricas por classe/ano; decida com o grupo qual configuração será levada adiante.
 2. Registre o congelamento: modelo, parâmetros exatos, critério, data e justificativa. Não consulte o teste final para essa decisão.
-3. Abra no Google Colab `notebooks/colab_final_test_template.ipynb` e monte o mesmo Drive que contém `prepared/modeling.parquet` e `prepared/modeling_contract.json`.
+3. Abra no Google Colab `notebooks/colab_final_test_template.ipynb` e monte o mesmo Drive que contém `prepared/modeling.parquet` e `prepared/modeling_contract.json`. Confira que não há avaliação anterior em `colab_final_test/`; o template bloqueia uma segunda execução se já encontrar um JSON final.
 4. Na célula **Escolha do modelo**, defina `MODEL_KEY` de forma explícita e ajuste `PARAMETERS` e `build_estimator` para reproduzirem a configuração congelada. Confira novamente antes de continuar.
 5. Execute as células de cima para baixo uma única vez. O notebook treina usando todos os registros rotulados anteriores a 2022 e avalia de 2022-01-01 até 2023-04-01 (limite exclusivo).
 6. Copie o JSON produzido na pasta do Drive `colab_final_test/` para a pasta local `colab_final_test/` do projeto. Não o copie para `colab_results/`; o ranking da validação deve permanecer intacto.
@@ -82,5 +93,5 @@ O template foi revisado e corrigido para filtrar o teste pelas colunas `start_ye
 
 - A agregação local terminou sem erro e encontrou nove JSONs compatíveis. Foram gerados o CSV de resumo, o CSV por corte temporal e os dois gráficos em `outputs/`.
 - A inspeção do notebook de teste final encontrou uma consulta que filtrava por `Start_Time`, coluna que não existe no Parquet de modelagem. A consulta foi corrigida para usar `start_year` e `start_month`, que fazem parte do contrato e preservam o intervalo de teste.
-- O template agora exige que alguém defina `MODEL_KEY` explicitamente antes de executar e inclui SVM, uma das configurações presentes entre os resultados de validação.
+- O template agora exige que alguém defina `MODEL_KEY` explicitamente antes de executar, inclui SVM (presente entre os resultados de validação) e bloqueia sobrescrever ou repetir uma avaliação final já registrada.
 - A avaliação final não foi executada nesta revisão para manter o holdout reservado. Antes da execução real, confirme que o modelo e os parâmetros correspondem ao registro de congelamento do grupo.

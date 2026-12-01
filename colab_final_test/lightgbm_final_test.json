@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "result_type": "single_final_test_after_model_freeze",
+  "model_key": "lightgbm",
+  "model_name": "LightGBM — categorias nativas",
+  "contract_version": 2,
+  "dataset_rows": 7728394,
+  "split_strategy": "train_before_2022_then_test_2022_to_2023_03",
+  "sampling": "none",
+  "primary_metric": "macro_f1",
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "objective": "multiclass",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "class_weight": null,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "preprocessing": {
+    "categorical": "categorias nativas do pandas; ausentes/desconhecidas mantidas como NaN",
+    "numeric_missing": "tratamento nativo de valores ausentes pelo LightGBM",
+    "numeric_scaling": "none; árvores não requerem normalização",
+    "boolean": "conversão para float32 0/1; ausentes mantidos",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "train_rows": 5719309,
+  "test_rows": 2009085,
+  "test_period": {
+    "start_inclusive": "2022-01-01",
+    "end_exclusive": "2023-04-01"
+  },
+  "fit_seconds": 158.004,
+  "predict_seconds": 39.758,
+  "peak_rss_mb": 1744.2,
+  "metrics": {
+    "accuracy": 0.904632705933298,
+    "balanced_accuracy": 0.27523404549308805,
+    "macro_f1": 0.27581864301034464,
+    "weighted_f1": 0.8774972123706042,
+    "per_class": {
+      "1": {
+        "precision": 0.016490765171503958,
+        "recall": 0.0006600660066006601,
+        "f1": 0.0012693254804396943,
+        "support": 37875
+      },
+      "2": {
+        "precision": 0.9210922846672419,
+        "recall": 0.9811483744800366,
+        "f1": 0.9501723070649575,
+        "support": 1842918
+      },
+      "3": {
+        "precision": 0.20866513699554595,
+        "recall": 0.11898867324294163,
+        "f1": 0.15155500731143443,
+        "support": 77957
+      },
+      "4": {
+        "precision": 0.1891891891891892,
+        "recall": 0.0001390682427734181,
+        "f1": 0.00027793218454697053,
+        "support": 50335
+      }
+    },
+    "confusion_matrix": [
+      [
+        25,
+        37598,
+        252,
+        0
+      ],
+      [
+        1431,
+        1808176,
+        33281,
+        30
+      ],
+      [
+        17,
+        68664,
+        9276,
+        0
+      ],
+      [
+        43,
+        48640,
+        1645,
+        7
+      ]
+    ]
+  },
+  "runtime": {
+    "platform": "Local Darwin",
+    "python": "3.14.7",
+    "duckdb": "1.5.6",
+    "pandas": "3.1.1",
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1"
+  },
+  "created_at_utc": "2026-12-01T12:43:27.066331+00:00"
+}

@@ -36,7 +36,7 @@ As medições meteorológicas só permanecem no Parquet se `Weather_Timestamp` e
 
 ## Tratamento por modelo
 
-Todos recebem os mesmos registros, alvo, colunas e partições. O Parquet preserva valores nulos. Imputação, codificação de categorias e escala, quando necessárias, são ajustadas apenas no treino de cada corte e aplicadas à respectiva validação. A primeira comparação não usa reamostragem nem pesos de classe; essa estratégia pode ser avaliada depois como uma experiência separada.
+Todos recebem os mesmos registros, alvo, colunas e partições. O Parquet preserva valores nulos. Imputação, codificação de categorias e escala, quando necessárias, são ajustadas apenas no treino de cada corte e aplicadas à respectiva validação. A comparação não faz reamostragem. O uso de pesos de classe é específico da configuração e fica registrado em cada JSON; por exemplo, o LightGBM testado não usou pesos, enquanto o Random Forest local usou `balanced_subsample`.
 
 ## Partições temporais padrão
 

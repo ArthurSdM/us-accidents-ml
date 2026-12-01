@@ -1,0 +1,68 @@
+{
+  "record_type": "model_freeze_before_single_final_test",
+  "model_key": "lightgbm",
+  "model_name": "LightGBM — categorias nativas",
+  "contract_version": 2,
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "objective": "multiclass",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "class_weight": null,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "preprocessing": {
+    "categorical": "categorias nativas do pandas; ausentes/desconhecidas mantidas como NaN",
+    "numeric_missing": "tratamento nativo de valores ausentes pelo LightGBM",
+    "numeric_scaling": "none; árvores não requerem normalização",
+    "boolean": "conversão para float32 0/1; ausentes mantidos",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "selection_basis": "User selected LightGBM before opening the final holdout; parameters and preprocessing copied from the compatible validation JSON.",
+  "validation_macro_f1": {
+    "2019": 0.37536246649316185,
+    "2020": 0.32988230031413346,
+    "2021": 0.3099117941055487,
+    "mean": 0.3383855203042813
+  },
+  "frozen_at_local": "2026-12-01T09:39:29.416330-03:00",
+  "final_test_period": {
+    "train_end_year_exclusive": 2022,
+    "start": "2022-01-01",
+    "end_exclusive": "2023-04-01"
+  }
+}

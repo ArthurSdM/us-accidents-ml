@@ -39,10 +39,20 @@ observadas e não são um benchmark controlado entre hardwares.
 
 ## Teste temporal final
 
-Ainda não há JSON em `colab_final_test/`. A avaliação de 2022-01-01 a
-2023-04-01 permanece pendente até o grupo registrar o congelamento do modelo e
-dos parâmetros e realizar essa avaliação uma única vez. Nenhum valor de
-validação substitui o teste final.
+Após o usuário congelar LightGBM e os parâmetros da validação, executamos a
+avaliação local uma única vez. O treino usou 5.719.309 linhas rotuladas até
+2021 e o teste usou 2.009.085 linhas entre 2022-01-01 e 2023-04-01 (fim
+exclusivo). Resultado: acurácia 0,9046, acurácia balanceada 0,2752, F1 macro
+0,2758 e F1 ponderado 0,8775. O treino levou 158,0 segundos, previsão 39,8
+segundos e o pico de memória do processo foi 1.744 MB. Métricas por classe e
+matriz de confusão estão em `colab_final_test/lightgbm_final_test.json`.
+
+A classe 2 foi 91,7% dos casos e recebeu 97,7% das previsões. O LightGBM teve
+F1 0,9502 para a classe 2, 0,1516 para a classe 3 e praticamente zero para as
+classes 1 e 4. A acurácia geral parece alta porque a classe dominante é muito
+frequente; F1 macro e acurácia balanceada revelam que as classes minoritárias
+quase não são reconhecidas. O teste final é uma avaliação isolada e não será
+usado para ajustar ou escolher modelos.
 
 ## Limites de interpretação
 

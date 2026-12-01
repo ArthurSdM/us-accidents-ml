@@ -43,13 +43,37 @@ confusão permanecem nos JSONs de origem e também são exibidas no painel.
 
 ## Resultado do teste final
 
-Pendente: `colab_final_test/` ainda não contém um JSON de teste. Depois do
-congelamento, registrar em seção própria métricas gerais e por classe, matriz
-de confusão, tempos, memória, ambiente e a configuração avaliada. Não agregar
-esse resultado ao ranking de validação.
+LightGBM foi congelado antes da avaliação, usando os parâmetros do JSON de
+validação: 300 árvores, `learning_rate=0.05`, `num_leaves=31`, `random_state=42`,
+sem pesos de classe e sem reamostragem. O treino usou 5.719.309 linhas rotuladas
+até 2021; o teste único usou 2.009.085 linhas de 2022-01-01 a 2023-03-31. O
+resultado está em `colab_final_test/lightgbm_final_test.json`; o congelamento
+está em `colab_final_test/lightgbm_freeze.json`. Ele não foi misturado ao
+ranking de validação.
 
-As classes são desbalanceadas, e a classe 1 tem F1 próximo de zero nos
-resultados recebidos. Os erros mais comuns envolvem confusão entre as classes
-2 e 3. `Severity` mede gravidade entre acidentes registrados; sem dados de
-exposição, os resultados não estimam risco de acidente. Consulte
+| Métrica geral | Resultado |
+|---|---:|
+| Acurácia | 0,9046 |
+| Acurácia balanceada | 0,2752 |
+| F1 macro | 0,2758 |
+| F1 ponderado | 0,8775 |
+| Tempo de treino | 158,0 s |
+| Tempo de previsão | 39,8 s |
+| Pico de memória do processo | 1.744 MB |
+
+| Classe | Suporte real | Precisão | Recall | F1 |
+|---|---:|---:|---:|---:|
+| 1 | 37.875 | 0,0165 | 0,0007 | 0,0013 |
+| 2 | 1.842.918 | 0,9211 | 0,9811 | 0,9502 |
+| 3 | 77.957 | 0,2087 | 0,1190 | 0,1516 |
+| 4 | 50.335 | 0,1892 | 0,0001 | 0,0003 |
+
+A classe 2 representa 91,7% do conjunto de teste, e o modelo previu classe 2
+em 97,7% das linhas. Isso explica a acurácia alta junto de F1 macro e acurácia
+balanceada baixos: o modelo acerta a classe dominante e quase não encontra as
+classes 1 e 4. A matriz de confusão detalhada está no JSON. O resultado final
+não deve ser usado para alterar parâmetros ou escolher outro modelo.
+
+`Severity` mede gravidade entre acidentes registrados; sem dados de exposição,
+os resultados não estimam risco de acidente. Consulte
 [o protocolo de análise](MODEL_COMPARISON.md).
