@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "model_key": "logistic_regression",
+  "model_name": "Regressão Logística multinomial — maxabs",
+  "contract_version": 2,
+  "dataset_rows": 7728394,
+  "split_strategy": "expanding_temporal_validation",
+  "sampling": "none",
+  "resampling": "none",
+  "primary_metric": "macro_f1",
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "C": 1.0,
+    "max_iter": 300,
+    "tol": 0.001,
+    "solver": "saga",
+    "multi_class": "multinomial",
+    "class_weight": null,
+    "scaling": "maxabs",
+    "random_state": 42
+  },
+  "preprocessing": {
+    "numeric_missing": "median imputation",
+    "numeric_scaling": "maxabs",
+    "boolean_missing": "most_frequent imputation; left as 0/1",
+    "categorical": "most_frequent imputation + one-hot (min_frequency=10)",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "created_at_utc": "2026-11-30T04:15:35.654904+00:00",
+  "runtime": {
+    "platform": "Local VS Code",
+    "python": "3.14.7",
+    "duckdb": "1.5.6",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5"
+  },
+  "fold_results": [
+    {
+      "name": "validation_2019",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2019,
+      "validation_year": 2019,
+      "train_rows": 2022340,
+      "validation_rows": 954303,
+      "fit_seconds": 66.926,
+      "predict_seconds": 0.192,
+      "peak_rss_mb": 2934.5,
+      "convergence_warning": false,
+      "parameters": {
+        "C": 1.0,
+        "max_iter": 300,
+        "tol": 0.001,
+        "solver": "saga",
+        "multi_class": "multinomial",
+        "class_weight": null,
+        "scaling": "maxabs",
+        "random_state": 42
+      },
+      "metrics": {
+        "accuracy": 0.7050014513210164,
+        "balanced_accuracy": 0.2934757729496189,
+        "macro_f1": 0.29490816425425737,
+        "weighted_f1": 0.6735387840772599,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 203
+          },
+          "2": {
+            "precision": 0.7609225114962236,
+            "recall": 0.8803302797088981,
+            "f1": 0.8162826969395833,
+            "support": 688144
+          },
+          "3": {
+            "precision": 0.42517840501448945,
+            "recall": 0.2800511240135714,
+            "f1": 0.3376820888220846,
+            "support": 237853
+          },
+          "4": {
+            "precision": 0.25232403718459495,
+            "recall": 0.01352168807600612,
+            "f1": 0.025667871255361546,
+            "support": 28103
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            178,
+            25,
+            0
+          ],
+          [
+            0,
+            605794,
+            81769,
+            581
+          ],
+          [
+            0,
+            170697,
+            66611,
+            545
+          ],
+          [
+            0,
+            19462,
+            8261,
+            380
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2020",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2020,
+      "validation_year": 2020,
+      "train_rows": 2976643,
+      "validation_rows": 1178913,
+      "fit_seconds": 838.848,
+      "predict_seconds": 0.246,
+      "peak_rss_mb": 2934.5,
+      "convergence_warning": true,
+      "parameters": {
+        "C": 1.0,
+        "max_iter": 300,
+        "tol": 0.001,
+        "solver": "saga",
+        "multi_class": "multinomial",
+        "class_weight": null,
+        "scaling": "maxabs",
+        "random_state": 42
+      },
+      "metrics": {
+        "accuracy": 0.7634125673395746,
+        "balanced_accuracy": 0.28373480872518025,
+        "macro_f1": 0.281106339381317,
+        "weighted_f1": 0.7251791155946297,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 28371
+          },
+          "2": {
+            "precision": 0.8134436276131408,
+            "recall": 0.9213326296429913,
+            "f1": 0.8640332185322224,
+            "support": 934123
+          },
+          "3": {
+            "precision": 0.3274717402350746,
+            "recall": 0.21209374595364497,
+            "f1": 0.25744681547745735,
+            "support": 185352
+          },
+          "4": {
+            "precision": 0.055424528301886794,
+            "recall": 0.0015128593040847202,
+            "f1": 0.0029453235155882814,
+            "support": 31067
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            26720,
+            1650,
+            1
+          ],
+          [
+            0,
+            860638,
+            72702,
+            783
+          ],
+          [
+            0,
+            146023,
+            39312,
+            17
+          ],
+          [
+            0,
+            24637,
+            6383,
+            47
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2021",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2021,
+      "validation_year": 2021,
+      "train_rows": 4155556,
+      "validation_rows": 1563753,
+      "fit_seconds": 1191.491,
+      "predict_seconds": 0.321,
+      "peak_rss_mb": 2934.5,
+      "convergence_warning": true,
+      "parameters": {
+        "C": 1.0,
+        "max_iter": 300,
+        "tol": 0.001,
+        "solver": "saga",
+        "multi_class": "multinomial",
+        "class_weight": null,
+        "scaling": "maxabs",
+        "random_state": 42
+      },
+      "metrics": {
+        "accuracy": 0.8765290937891086,
+        "balanced_accuracy": 0.27227156078265036,
+        "macro_f1": 0.2756168296474945,
+        "weighted_f1": 0.8427953480989585,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 151
+          },
+          "2": {
+            "precision": 0.8937053569955691,
+            "recall": 0.9781731988664103,
+            "f1": 0.9340334875451834,
+            "support": 1384628
+          },
+          "3": {
+            "precision": 0.34050231855473256,
+            "recall": 0.10958571090927507,
+            "f1": 0.16580840281183587,
+            "support": 148085
+          },
+          "4": {
+            "precision": 0.11918604651162791,
+            "recall": 0.0013273333549159896,
+            "f1": 0.0026254282329587295,
+            "support": 30889
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            148,
+            3,
+            0
+          ],
+          [
+            224,
+            1354406,
+            29697,
+            301
+          ],
+          [
+            30,
+            131825,
+            16228,
+            2
+          ],
+          [
+            1,
+            29116,
+            1731,
+            41
+          ]
+        ]
+      }
+    }
+  ]
+}

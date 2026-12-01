@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "model_key": "lightgbm",
+  "model_name": "LightGBM — categorias nativas",
+  "contract_version": 2,
+  "dataset_rows": 7728394,
+  "split_strategy": "expanding_temporal_validation",
+  "sampling": "none",
+  "resampling": "none",
+  "primary_metric": "macro_f1",
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "objective": "multiclass",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "class_weight": null,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "preprocessing": {
+    "categorical": "categorias nativas do pandas; ausentes/desconhecidas mantidas como NaN",
+    "numeric_missing": "tratamento nativo de valores ausentes pelo LightGBM",
+    "numeric_scaling": "none; árvores não requerem normalização",
+    "boolean": "conversão para float32 0/1; ausentes mantidos",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "created_at_utc": "2026-11-30T13:35:41.427987+00:00",
+  "runtime": {
+    "platform": "Local VS Code",
+    "python": "3.14.7",
+    "duckdb": "1.5.6",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5"
+  },
+  "fold_results": [
+    {
+      "name": "validation_2019",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2019,
+      "validation_year": 2019,
+      "train_rows": 2022340,
+      "validation_rows": 954303,
+      "fit_seconds": 66.664,
+      "predict_seconds": 21.067,
+      "peak_rss_mb": 1097.6,
+      "parameters": {
+        "objective": "multiclass",
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "class_weight": null,
+        "random_state": 42,
+        "n_jobs": -1
+      },
+      "metrics": {
+        "accuracy": 0.7287119499781516,
+        "balanced_accuracy": 0.36948661530712523,
+        "macro_f1": 0.37536246649316185,
+        "weighted_f1": 0.7279540483770742,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 203
+          },
+          "2": {
+            "precision": 0.8330406994326363,
+            "recall": 0.8046033969634263,
+            "f1": 0.8185751446817224,
+            "support": 688144
+          },
+          "3": {
+            "precision": 0.49239973269122655,
+            "recall": 0.5854876751607085,
+            "f1": 0.534924098088624,
+            "support": 237853
+          },
+          "4": {
+            "precision": 0.4682344016688792,
+            "recall": 0.08785538910436608,
+            "f1": 0.14795062320230107,
+            "support": 28103
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            152,
+            48,
+            3
+          ],
+          [
+            1162,
+            553683,
+            131867,
+            1432
+          ],
+          [
+            326,
+            96898,
+            139260,
+            1369
+          ],
+          [
+            70,
+            13920,
+            11644,
+            2469
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2020",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2020,
+      "validation_year": 2020,
+      "train_rows": 2976643,
+      "validation_rows": 1178913,
+      "fit_seconds": 88.712,
+      "predict_seconds": 25.768,
+      "peak_rss_mb": 1306.6,
+      "parameters": {
+        "objective": "multiclass",
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "class_weight": null,
+        "random_state": 42,
+        "n_jobs": -1
+      },
+      "metrics": {
+        "accuracy": 0.7272054850527562,
+        "balanced_accuracy": 0.33853536795309985,
+        "macro_f1": 0.32988230031413346,
+        "weighted_f1": 0.7248988145532544,
+        "per_class": {
+          "1": {
+            "precision": 0.01982651796778191,
+            "recall": 0.0011279123048183004,
+            "f1": 0.0021344005336001335,
+            "support": 28371
+          },
+          "2": {
+            "precision": 0.8404118194129452,
+            "recall": 0.8271073509591349,
+            "f1": 0.833706509670033,
+            "support": 934123
+          },
+          "3": {
+            "precision": 0.35416280123406185,
+            "recall": 0.442827700807113,
+            "f1": 0.3935632823232408,
+            "support": 185352
+          },
+          "4": {
+            "precision": 0.09847762219085048,
+            "recall": 0.08307850774133324,
+            "f1": 0.0901250087296599,
+            "support": 31067
+          }
+        },
+        "confusion_matrix": [
+          [
+            32,
+            25090,
+            3142,
+            107
+          ],
+          [
+            1313,
+            772620,
+            137459,
+            22731
+          ],
+          [
+            218,
+            102265,
+            82079,
+            790
+          ],
+          [
+            51,
+            19360,
+            9075,
+            2581
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2021",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2021,
+      "validation_year": 2021,
+      "train_rows": 4155556,
+      "validation_rows": 1563753,
+      "fit_seconds": 122.227,
+      "predict_seconds": 35.34,
+      "peak_rss_mb": 1464.9,
+      "parameters": {
+        "objective": "multiclass",
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "class_weight": null,
+        "random_state": 42,
+        "n_jobs": -1
+      },
+      "metrics": {
+        "accuracy": 0.8265026509941148,
+        "balanced_accuracy": 0.3141982436770247,
+        "macro_f1": 0.3099117941055487,
+        "weighted_f1": 0.8285447663721618,
+        "per_class": {
+          "1": {
+            "precision": 0.0001670843776106934,
+            "recall": 0.006622516556291391,
+            "f1": 0.0003259452411994785,
+            "support": 151
+          },
+          "2": {
+            "precision": 0.9094362002180639,
+            "recall": 0.8981791499233007,
+            "f1": 0.9037726230389188,
+            "support": 1384628
+          },
+          "3": {
+            "precision": 0.26128699862064453,
+            "recall": 0.3236316980112773,
+            "f1": 0.28913678266325593,
+            "support": 148085
+          },
+          "4": {
+            "precision": 0.12769679300291545,
+            "recall": 0.028359610217229433,
+            "f1": 0.04641182547882063,
+            "support": 30889
+          }
+        },
+        "confusion_matrix": [
+          [
+            1,
+            148,
+            2,
+            0
+          ],
+          [
+            5420,
+            1243644,
+            129693,
+            5871
+          ],
+          [
+            401,
+            99646,
+            47925,
+            113
+          ],
+          [
+            163,
+            24051,
+            5799,
+            876
+          ]
+        ]
+      }
+    }
+  ]
+}

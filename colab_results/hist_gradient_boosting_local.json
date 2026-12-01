@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "model_key": "hist_gradient_boosting",
+  "model_name": "HistGradientBoosting",
+  "contract_version": 2,
+  "dataset_rows": 7728394,
+  "split_strategy": "expanding_temporal_validation",
+  "sampling": "none",
+  "resampling": "none",
+  "primary_metric": "macro_f1",
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "max_iter": 150,
+    "learning_rate": 0.1,
+    "early_stopping": true,
+    "categorical_features": "from_dtype",
+    "random_state": 42,
+    "class_weight": null
+  },
+  "preprocessing": {
+    "numeric_missing": "native missing handling",
+    "boolean": "float32 0/1; missing values kept",
+    "categorical": "pandas category dtype; native categorical handling",
+    "numeric_scaling": "none; tree boosting does not require normalization",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "created_at_utc": "2026-11-30T18:00:01.330682+00:00",
+  "runtime": {
+    "platform": "Local VS Code",
+    "python": "3.14.7",
+    "duckdb": "1.5.6",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5"
+  },
+  "fold_results": [
+    {
+      "name": "validation_2019",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2019,
+      "validation_year": 2019,
+      "train_rows": 2022340,
+      "validation_rows": 954303,
+      "fit_seconds": 94.851,
+      "predict_seconds": 10.454,
+      "peak_rss_mb": 874.7,
+      "parameters": {
+        "max_iter": 150,
+        "learning_rate": 0.1,
+        "early_stopping": true,
+        "categorical_features": "from_dtype",
+        "random_state": 42,
+        "class_weight": null
+      },
+      "metrics": {
+        "accuracy": 0.726560641641072,
+        "balanced_accuracy": 0.3611537592224928,
+        "macro_f1": 0.36777900719961415,
+        "weighted_f1": 0.7233466192930964,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 203
+          },
+          "2": {
+            "precision": 0.8240927857053495,
+            "recall": 0.8136392964263294,
+            "f1": 0.8188326792482079,
+            "support": 688144
+          },
+          "3": {
+            "precision": 0.4867636749394471,
+            "recall": 0.5517315316603112,
+            "f1": 0.5172154213600498,
+            "support": 237853
+          },
+          "4": {
+            "precision": 0.4570080032833983,
+            "recall": 0.0792442088033306,
+            "f1": 0.13506792819019894,
+            "support": 28103
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            158,
+            44,
+            1
+          ],
+          [
+            288,
+            559901,
+            126609,
+            1346
+          ],
+          [
+            119,
+            105204,
+            131231,
+            1299
+          ],
+          [
+            9,
+            14152,
+            11715,
+            2227
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2020",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2020,
+      "validation_year": 2020,
+      "train_rows": 2976643,
+      "validation_rows": 1178913,
+      "fit_seconds": 109.218,
+      "predict_seconds": 11.093,
+      "peak_rss_mb": 1023.2,
+      "parameters": {
+        "max_iter": 150,
+        "learning_rate": 0.1,
+        "early_stopping": true,
+        "categorical_features": "from_dtype",
+        "random_state": 42,
+        "class_weight": null
+      },
+      "metrics": {
+        "accuracy": 0.7310327394812001,
+        "balanced_accuracy": 0.3337084947693447,
+        "macro_f1": 0.32697657499175914,
+        "weighted_f1": 0.7259989431255137,
+        "per_class": {
+          "1": {
+            "precision": 0.019374068554396422,
+            "recall": 0.00045821437383243455,
+            "f1": 0.0008952551477170994,
+            "support": 28371
+          },
+          "2": {
+            "precision": 0.8374748743180171,
+            "recall": 0.8367441974986164,
+            "f1": 0.8371093764642442,
+            "support": 934123
+          },
+          "3": {
+            "precision": 0.3546401061690222,
+            "recall": 0.4195422763174932,
+            "f1": 0.38437071362372566,
+            "support": 185352
+          },
+          "4": {
+            "precision": 0.09454035306496239,
+            "recall": 0.07808929088743682,
+            "f1": 0.0855309547313496,
+            "support": 31067
+          }
+        },
+        "confusion_matrix": [
+          [
+            13,
+            25226,
+            3037,
+            95
+          ],
+          [
+            569,
+            781622,
+            129728,
+            22204
+          ],
+          [
+            67,
+            106586,
+            77763,
+            936
+          ],
+          [
+            22,
+            19874,
+            8745,
+            2426
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2021",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2021,
+      "validation_year": 2021,
+      "train_rows": 4155556,
+      "validation_rows": 1563753,
+      "fit_seconds": 48.305,
+      "predict_seconds": 5.227,
+      "peak_rss_mb": 1172.0,
+      "parameters": {
+        "max_iter": 150,
+        "learning_rate": 0.1,
+        "early_stopping": true,
+        "categorical_features": "from_dtype",
+        "random_state": 42,
+        "class_weight": null
+      },
+      "metrics": {
+        "accuracy": 0.8583714947309453,
+        "balanced_accuracy": 0.28580838034996026,
+        "macro_f1": 0.2895271789655735,
+        "weighted_f1": 0.8398429109824521,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 151
+          },
+          "2": {
+            "precision": 0.8995599782214901,
+            "recall": 0.9486280791663898,
+            "f1": 0.9234426668044627,
+            "support": 1384628
+          },
+          "3": {
+            "precision": 0.2943222150623421,
+            "recall": 0.19431407637505488,
+            "f1": 0.2340839204073996,
+            "support": 148085
+          },
+          "4": {
+            "precision": 0.28125,
+            "recall": 0.0002913658583961928,
+            "f1": 0.0005821286504317454,
+            "support": 30889
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            149,
+            2,
+            0
+          ],
+          [
+            5511,
+            1313497,
+            65597,
+            23
+          ],
+          [
+            181,
+            119129,
+            28775,
+            0
+          ],
+          [
+            107,
+            27380,
+            3393,
+            9
+          ]
+        ]
+      }
+    }
+  ]
+}

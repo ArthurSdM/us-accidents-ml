@@ -7,7 +7,7 @@ O projeto prepara o dataset US Accidents March 2023 localmente com DuckDB. O tre
 1. Obtenha o CSV de fonte autorizada e mantenha-o local, fora do Git.
 2. Rode `prepare_accidents.py`. Ele audita a origem, preserva os artefatos completos de auditoria local e cria `prepared/modeling.parquet` com todas as linhas e apenas as colunas da comparação acordada.
 3. Compartilhe com o grupo somente `modeling.parquet` e `modeling_contract.json` por uma pasta compartilhada dedicada do Drive. Não envie o CSV nem os Parquets completos de auditoria.
-4. Cada integrante copia `notebooks/colab_model_template.ipynb`, escolhe um modelo e executa todas as três validações progressivas sem amostragem.
+4. Cada integrante executa um notebook Colab dedicado em `notebooks/`: `colab_logistic_regression.ipynb` ou `colab_lightgbm.ipynb`. Cada notebook executa todas as três validações progressivas sem amostragem.
 5. Cada notebook salva um JSON padronizado com modelo, parâmetros, métricas, partições, tempos e memória. Copie os JSONs para `colab_results/` neste projeto.
 6. Valide e agregue os JSONs localmente em tabelas e gráficos ou abra o painel Streamlit. A seleção é pela média do F1 macro das validações 2019–2021. O teste de 2022–março de 2023 fica fora desta comparação; só após congelar a escolha, o responsável pode executá-lo uma vez pelo notebook separado de teste final.
 
@@ -39,7 +39,12 @@ O fluxo cria `prepared/modeling.parquet` (todas as linhas, sem amostragem), `pre
 
 ## Treinar nos Colabs
 
-Abra `notebooks/colab_model_template.ipynb` no Colab. Faça uma cópia por integrante e altere `MODEL_KEY` para um dos modelos:
+Abra no Colab um notebook dedicado ao modelo. Para novos candidatos, use `notebooks/colab_model_template.ipynb` e altere `MODEL_KEY`. Os notebooks disponíveis são:
+
+- `notebooks/colab_logistic_regression.ipynb` — Regressão Logística multinomial.
+- `notebooks/colab_lightgbm.ipynb` — LightGBM com categorias nativas.
+
+O template comum aceita estes modelos:
 
 `majority_baseline`, `logistic_regression`, `decision_tree`, `random_forest`, `extra_trees`, `hist_gradient_boosting`, `lightgbm` ou `catboost`.
 

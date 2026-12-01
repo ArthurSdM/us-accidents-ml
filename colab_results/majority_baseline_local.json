@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "model_key": "majority_baseline",
+  "model_name": "Baseline — classe majoritária",
+  "contract_version": 2,
+  "dataset_rows": 7728394,
+  "split_strategy": "expanding_temporal_validation",
+  "sampling": "none",
+  "resampling": "none",
+  "primary_metric": "macro_f1",
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "strategy": "most_frequent"
+  },
+  "preprocessing": {
+    "attributes_used": "none; always predicts most frequent training class",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "created_at_utc": "2026-11-30T17:53:59.862847+00:00",
+  "runtime": {
+    "platform": "Local VS Code",
+    "python": "3.14.7",
+    "duckdb": "1.5.6",
+    "numpy": "2.5.5"
+  },
+  "fold_results": [
+    {
+      "name": "validation_2019",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2019,
+      "validation_year": 2019,
+      "train_rows": 2022340,
+      "validation_rows": 954303,
+      "fit_seconds": 0.0,
+      "predict_seconds": 0.0,
+      "peak_rss_mb": 132.4,
+      "parameters": {
+        "strategy": "most_frequent",
+        "predicted_class": 2
+      },
+      "metrics": {
+        "accuracy": 0.7210959202685101,
+        "balanced_accuracy": 0.25,
+        "macro_f1": 0.2094874294269465,
+        "weighted_f1": 0.6042421228292343,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 203
+          },
+          "2": {
+            "precision": 0.7210959202685101,
+            "recall": 1.0,
+            "f1": 0.837949717707786,
+            "support": 688144
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 237853
+          },
+          "4": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 28103
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            203,
+            0,
+            0
+          ],
+          [
+            0,
+            688144,
+            0,
+            0
+          ],
+          [
+            0,
+            237853,
+            0,
+            0
+          ],
+          [
+            0,
+            28103,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2020",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2020,
+      "validation_year": 2020,
+      "train_rows": 2976643,
+      "validation_rows": 1178913,
+      "fit_seconds": 0.0,
+      "predict_seconds": 0.0,
+      "peak_rss_mb": 134.1,
+      "parameters": {
+        "strategy": "most_frequent",
+        "predicted_class": 2
+      },
+      "metrics": {
+        "accuracy": 0.7923595719107347,
+        "balanced_accuracy": 0.25,
+        "macro_f1": 0.22103811766576623,
+        "weighted_f1": 0.7005666731584045,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 28371
+          },
+          "2": {
+            "precision": 0.7923595719107347,
+            "recall": 1.0,
+            "f1": 0.8841524706630649,
+            "support": 934123
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 185352
+          },
+          "4": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 31067
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            28371,
+            0,
+            0
+          ],
+          [
+            0,
+            934123,
+            0,
+            0
+          ],
+          [
+            0,
+            185352,
+            0,
+            0
+          ],
+          [
+            0,
+            31067,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2021",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2021,
+      "validation_year": 2021,
+      "train_rows": 4155556,
+      "validation_rows": 1563753,
+      "fit_seconds": 0.0,
+      "predict_seconds": 0.0,
+      "peak_rss_mb": 134.1,
+      "parameters": {
+        "strategy": "most_frequent",
+        "predicted_class": 2
+      },
+      "metrics": {
+        "accuracy": 0.8854518584456752,
+        "balanced_accuracy": 0.25,
+        "macro_f1": 0.2348115796432008,
+        "weighted_f1": 0.8316573983185473,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 151
+          },
+          "2": {
+            "precision": 0.8854518584456752,
+            "recall": 1.0,
+            "f1": 0.9392463185728032,
+            "support": 1384628
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 148085
+          },
+          "4": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 30889
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            151,
+            0,
+            0
+          ],
+          [
+            0,
+            1384628,
+            0,
+            0
+          ],
+          [
+            0,
+            148085,
+            0,
+            0
+          ],
+          [
+            0,
+            30889,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

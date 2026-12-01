@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "model_key": "decision_tree",
+  "model_name": "Árvore de Decisão",
+  "contract_version": 2,
+  "dataset_rows": 7728394,
+  "split_strategy": "expanding_temporal_validation",
+  "sampling": "none",
+  "resampling": "none",
+  "primary_metric": "macro_f1",
+  "feature_columns": [
+    "start_year",
+    "start_month",
+    "start_weekday",
+    "start_hour",
+    "Start_Lat",
+    "Start_Lng",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "State",
+    "Wind_Direction",
+    "Weather_Condition",
+    "Sunrise_Sunset",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop"
+  ],
+  "parameters": {
+    "criterion": "gini",
+    "max_depth": 24,
+    "min_samples_leaf": 100,
+    "class_weight": null,
+    "random_state": 42
+  },
+  "preprocessing": {
+    "numeric_missing": "median imputation",
+    "boolean_missing": "most_frequent imputation",
+    "categorical": "most_frequent imputation + one-hot (min_frequency=10)",
+    "numeric_scaling": "none; árvore não requer normalização",
+    "class_weights": "none",
+    "resampling": "none"
+  },
+  "created_at_utc": "2026-11-30T14:20:23.537115+00:00",
+  "runtime": {
+    "platform": "Local VS Code",
+    "python": "3.14.7",
+    "duckdb": "1.5.6",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5"
+  },
+  "fold_results": [
+    {
+      "name": "validation_2019",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2019,
+      "validation_year": 2019,
+      "train_rows": 2022340,
+      "validation_rows": 954303,
+      "fit_seconds": 181.631,
+      "predict_seconds": 0.228,
+      "peak_rss_mb": 848.1,
+      "parameters": {
+        "criterion": "gini",
+        "max_depth": 24,
+        "min_samples_leaf": 100,
+        "class_weight": null,
+        "random_state": 42
+      },
+      "metrics": {
+        "accuracy": 0.7288649412188791,
+        "balanced_accuracy": 0.3689140626260278,
+        "macro_f1": 0.36752976276394056,
+        "weighted_f1": 0.7285601852215061,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 203
+          },
+          "2": {
+            "precision": 0.8399364012202593,
+            "recall": 0.7930098932781511,
+            "f1": 0.8157988761004663,
+            "support": 688144
+          },
+          "3": {
+            "precision": 0.4933181518547372,
+            "recall": 0.6229730127431649,
+            "f1": 0.5506160131842243,
+            "support": 237853
+          },
+          "4": {
+            "precision": 0.39561217268223636,
+            "recall": 0.05967334448279543,
+            "f1": 0.10370416177107167,
+            "support": 28103
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            158,
+            45,
+            0
+          ],
+          [
+            0,
+            545705,
+            141022,
+            1417
+          ],
+          [
+            0,
+            88532,
+            148176,
+            1145
+          ],
+          [
+            0,
+            15303,
+            11123,
+            1677
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2020",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2020,
+      "validation_year": 2020,
+      "train_rows": 2976643,
+      "validation_rows": 1178913,
+      "fit_seconds": 387.476,
+      "predict_seconds": 0.307,
+      "peak_rss_mb": 848.1,
+      "parameters": {
+        "criterion": "gini",
+        "max_depth": 24,
+        "min_samples_leaf": 100,
+        "class_weight": null,
+        "random_state": 42
+      },
+      "metrics": {
+        "accuracy": 0.7064796129994325,
+        "balanced_accuracy": 0.35180347167512377,
+        "macro_f1": 0.32942855662039416,
+        "weighted_f1": 0.7145897077057747,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 28371
+          },
+          "2": {
+            "precision": 0.8557984331514397,
+            "recall": 0.7791843258328935,
+            "f1": 0.8156963387163654,
+            "support": 934123
+          },
+          "3": {
+            "precision": 0.33879680502331594,
+            "recall": 0.5542535284215978,
+            "f1": 0.42053469456258774,
+            "support": 185352
+          },
+          "4": {
+            "precision": 0.09098848749503771,
+            "recall": 0.0737760324460038,
+            "f1": 0.08148319320262368,
+            "support": 31067
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            23578,
+            4636,
+            157
+          ],
+          [
+            0,
+            727854,
+            184982,
+            21287
+          ],
+          [
+            0,
+            81166,
+            102732,
+            1454
+          ],
+          [
+            0,
+            17899,
+            10876,
+            2292
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_2021",
+      "train_start_year": 2016,
+      "train_end_year_exclusive": 2021,
+      "validation_year": 2021,
+      "train_rows": 4155556,
+      "validation_rows": 1563753,
+      "fit_seconds": 595.465,
+      "predict_seconds": 0.371,
+      "peak_rss_mb": 848.1,
+      "parameters": {
+        "criterion": "gini",
+        "max_depth": 24,
+        "min_samples_leaf": 100,
+        "class_weight": null,
+        "random_state": 42
+      },
+      "metrics": {
+        "accuracy": 0.7878501272259749,
+        "balanced_accuracy": 0.3059067396444073,
+        "macro_f1": 0.29160756952106637,
+        "weighted_f1": 0.8041106125109205,
+        "per_class": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 151
+          },
+          "2": {
+            "precision": 0.9091022704567528,
+            "recall": 0.8510820234748973,
+            "f1": 0.8791358979322889,
+            "support": 1384628
+          },
+          "3": {
+            "precision": 0.21244109406164188,
+            "recall": 0.3589154877266435,
+            "f1": 0.26690302105094005,
+            "support": 148085
+          },
+          "4": {
+            "precision": 0.04046909545323464,
+            "recall": 0.013629447376088575,
+            "f1": 0.02039135910103652,
+            "support": 30889
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            146,
+            5,
+            0
+          ],
+          [
+            6343,
+            1178432,
+            190025,
+            9828
+          ],
+          [
+            395,
+            94386,
+            53150,
+            154
+          ],
+          [
+            166,
+            23295,
+            7007,
+            421
+          ]
+        ]
+      }
+    }
+  ]
+}
